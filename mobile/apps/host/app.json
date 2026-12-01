@@ -1,0 +1,79 @@
+{
+  "expo": {
+    "name": "7even Host",
+    "slug": "7even-homes-host",
+    "version": "1.0.0",
+    "scheme": "7evenhomeshost",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0a0d14"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sevenhomes.host",
+      "associatedDomains": [
+        "applinks:7even-homes-beta.vercel.app"
+      ],
+      "infoPlist": {
+        "NSCameraUsageDescription": "Capture guided room panoramas for your property tour."
+      }
+    },
+    "android": {
+      "package": "com.sevenhomes.host",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0a0d14"
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "7evenhomeshost"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ],
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow 7even Host to use the camera for 360° tour capture."
+        }
+      ],
+      "expo-image-picker"
+    ],
+    "extra": {
+      "apiUrl": "https://7even-homes-beta.vercel.app",
+      "supabaseUrl": "https://rdwfjzurkswuhrawfggp.supabase.co",
+      "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkd2ZqenVya3N3dWhyYXdmZ2dwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQyOTYyMzgsImV4cCI6MjA5OTg3MjIzOH0.fJy-qWGgJVKfObP4P5hst8LKox80p9JpgckJ5g6t7ps",
+      "appScheme": "7evenhomeshost",
+      "appRole": "host",
+      "eas": {
+        "projectId": "2da1de92-0f60-462b-a05a-81c6d00f118f"
+      },
+      "router": {}
+    },
+    "owner": "wilfredthepele"
+  }
+}

@@ -1,0 +1,22 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+luxelease.db*
+7even.db*
+public/uploads/
+server/dist/
+
+.vercel
+.env*
+
+.env*
+!.env.example
+
+# Local validation outputs
+**/.validation-export/
+tests/.artifacts/

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>7even Homes — Shortlets & Rentals in Port Harcourt</title>
+    <meta name="description" content="Premium shortlets and rentals in Port Harcourt. Find your next stay with 7even Homes." />
+    <meta name="theme-color" content="#f97316" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <style>
+      /* Splash screen styles */
+      #splash-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.5s ease-out;
+      }
+      #splash-screen.fade-out {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .splash-seven {
+        font-size: 120px;
+        font-weight: 900;
+        background: linear-gradient(to top, #FF3800, #FF5500, #FF7A00, #FFA000, #FFBA00);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: drawUp 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        position: relative;
+      }
+      .splash-seven::after {
+        content: '7';
+        position: absolute;
+        left: 0;
+        top: 0;
+        background: linear-gradient(to top, #FF3800, #FF5500, #FF7A00, #FFA000, #FFBA00);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        clip-path: inset(100% 0 0 0);
+        animation: drawFromBottom 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes drawFromBottom {
+        0% { clip-path: inset(100% 0 0 0); opacity: 0; }
+        6% { opacity: 1; }
+        65% { clip-path: inset(0% 0 0 0); opacity: 1; }
+        85% { clip-path: inset(0% 0 0 0); opacity: 1; }
+        96% { clip-path: inset(0% 0 0 0); opacity: 0; }
+        100% { clip-path: inset(100% 0 0 0); opacity: 0; }
+      }
+      .splash-status {
+        margin-top: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: #656565;
+        
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 0.5; }
+        50% { opacity: 1; }
+      }
+      .splash-progress {
+        margin-top: 16px;
+        width: 200px;
+        height: 3px;
+        background: #f0f0f0;
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .splash-progress-bar {
+        height: 100%;
+        background: linear-gradient(to right, #FF3800, #FFBA00);
+        border-radius: 2px;
+        animation: progress 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes progress {
+        0% { width: 0%; }
+        65% { width: 100%; }
+        85% { width: 100%; }
+        100% { width: 0%; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+      <div class="splash-seven">7</div>
+      <div class="splash-status">Loading 7even Homes</div>
+      <div class="splash-progress"><div class="splash-progress-bar"></div></div>
+    </div>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Dismiss as soon as React renders; do not delay a usable screen.
+      const appRoot = document.getElementById('root');
+      const splashObserver = new MutationObserver(() => {
+        if (appRoot.hasChildNodes()) {
+          document.getElementById('splash-screen')?.remove();
+          splashObserver.disconnect();
+        }
+      });
+      splashObserver.observe(appRoot, {childList: true});
+    </script>
+  </body>
+</html>

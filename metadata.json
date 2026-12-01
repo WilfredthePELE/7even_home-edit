@@ -1,0 +1,12 @@
+{
+  "name": "7even Homes",
+  "description": "Premium real estate leasing platform for exceptional apartments, villas, and houses.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "Property management dashboard",
+    "Interactive research maps",
+    "Boutique property showcase"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "baseUrl": ".",
+    "paths": {
+      "@7even/shared": ["./src/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

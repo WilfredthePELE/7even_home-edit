@@ -1,0 +1,32 @@
+# --- Vercel deployment ignore rules ---
+# Vercel installs deps and builds on its own servers, so we must NOT
+# upload these (they blow past the 100 MB upload limit).
+
+# Dependencies (Vercel runs `npm ci` / `npm install` during build)
+node_modules/
+
+# Local build output (Vercel regenerates it)
+dist/
+
+# Mobile apps (separate EAS builds, not part of the web deploy)
+mobile/
+
+# Seed / utility scripts not needed at runtime
+seed-properties.sql
+gen_slides.py
+slide*.html
+ml-error-metrics*.html
+ml-error-metrics*.pdf
+expo-*.png
+
+# Local env / secrets
+.env
+.env.local
+server/.env
+
+# Misc
+README.md
+.gitignore
+firebase-applet-config.json
+firebase-blueprint.json
+*.db

@@ -1,0 +1,316 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { Menu, User, ShieldCheck } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu';
+import { Link, useLocation } from 'react-router-dom';
+import { cn } from '@/lib/utils';
+import { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { supabase } from '@/lib/supabase';
+import { api, type User as AppUser } from '@/services/api';
+import Ask7Widget from '@/components/ai/Ask7Widget';
+
+export default function Navbar() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [user, setUser] = useState<AppUser | null>(api.getStoredUser());
+  const location = useLocation();
+
+  const logout = () => {
+    api.logout();
+    setUser(null);
+    void supabase.auth.signOut();
+  };
+
+  const isAdmin = user?.role === 'admin';
+
+  const navLinks = [
+    { label: 'Homes', href: '/' },
+    { label: 'Shortlets', href: '/search?type=short-term' },
+    { label: 'Long-term', href: '/search?type=long-term' },
+    { label: 'Support', href: '/support' },
+  ];
+
+  const isActive = (href: string) => {
+    if (href === '/') return location.pathname === '/';
+    const [path, query] = href.split('?');
+    if (query) return location.pathname === path && location.search.includes(query);
+    return location.pathname.startsWith(path);
+  };
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 8);
+    window.addEventListener('scroll', handleScroll);
+
+    const sync = () => setUser(api.getStoredUser());
+    window.addEventListener('7even-auth', sync);
+    if (api.isLoggedIn()) {
+      api.getMe().then(({ user }) => setUser(user)).catch(() => setUser(null));
+    }
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('7even-auth', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location.pathname, location.search]);
+
+  return (
+    <>
+      <header
+        className={cn(
+          "fixed top-0 inset-x-0 z-50 transition-all duration-200 bg-[#FDFDFC]/95 backdrop-blur-md border-b",
+          isScrolled ? "border-gray-200 shadow-xs" : "border-gray-100"
+        )}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4 sm:gap-8">
+          {/* Zone 1: Brand mark */}
+          <Link
+            to="/"
+            className="font-heading text-xl font-black tracking-tight text-[#b94700] hover:text-[#D35400] transition-colors whitespace-nowrap shrink-0"
+          >
+            7even
+          </Link>
+
+          {/* Zone 2: Clean single-line navigation links */}
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7">
+            {navLinks.map((link) => {
+              const active = isActive(link.href);
+              return (
+                <Link
+                  key={link.label}
+                  to={link.href}
+                  className={cn(
+                    "text-sm font-medium transition-colors whitespace-nowrap shrink-0 py-1 border-b-2",
+                    active
+                      ? "text-[#0A0A0A] border-[#b94700] font-semibold"
+                      : "text-gray-600 border-transparent hover:text-[#0A0A0A]"
+                  )}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Zone 3: Primary host & account actions */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <Link
+              to="/become-host"
+              className="hidden md:inline-flex items-center h-10 px-3.5 rounded-full text-xs font-semibold text-[#0A0A0A] hover:bg-[#F8F7F4] transition-colors whitespace-nowrap shrink-0"
+            >
+              List your home
+            </Link>
+
+            <Ask7Widget />
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Account menu"
+                  className="flex items-center gap-2 h-10 pl-3 pr-1.5 rounded-full border border-gray-200 bg-white hover:shadow-sm transition-all cursor-pointer shrink-0"
+                >
+                  <Menu size={15} className="text-gray-700" />
+                  <div className="w-7 h-7 rounded-full bg-[#2C3E50] text-white flex items-center justify-center text-xs font-semibold overflow-hidden">
+                    {user?.full_name ? (
+                      <span>{user.full_name.charAt(0).toUpperCase()}</span>
+                    ) : (
+                      <User size={14} />
+                    )}
+                  </div>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60 rounded-2xl p-2 mt-2 border-gray-200 shadow-xl bg-white">
+                <div className="px-3 py-3 mb-1 border-b border-gray-100">
+                  <p className="font-semibold text-sm text-[#0A0A0A] truncate">
+                    {user?.full_name || user?.email?.split('@')[0] || 'Welcome to 7even'}
+                  </p>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    {user ? (isAdmin ? 'Administrator' : user.role === 'host' ? 'Host Account' : 'Guest Member') : 'Sign in to manage stays'}
+                  </p>
+                </div>
+                <div className="space-y-0.5">
+                  {isAdmin && (
+                    <DropdownMenuItem asChild className="rounded-xl py-2.5 px-3 cursor-pointer bg-orange-50/70 hover:bg-orange-50 outline-none">
+                      <Link to="/admin" className="w-full text-xs font-semibold text-[#b94700] flex items-center gap-2">
+                        <ShieldCheck size={14} />
+                        Admin Control
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem asChild className="rounded-xl py-2.5 px-3 cursor-pointer hover:bg-[#F8F7F4] outline-none">
+                    <Link to="/bookings" className="w-full text-xs font-medium text-gray-800">My Bookings</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild className="rounded-xl py-2.5 px-3 cursor-pointer hover:bg-[#F8F7F4] outline-none">
+                    <Link to="/search" className="w-full text-xs font-medium text-gray-800">Browse Listings</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild className="rounded-xl py-2.5 px-3 cursor-pointer hover:bg-[#F8F7F4] outline-none">
+                    <Link to="/become-host" className="w-full text-xs font-medium text-gray-800">Become a Host</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild className="rounded-xl py-2.5 px-3 cursor-pointer hover:bg-[#F8F7F4] outline-none">
+                    <Link to="/support" className="w-full text-xs font-medium text-gray-800">Support Center</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  {user ? (
+                    <>
+                      <DropdownMenuItem asChild className="rounded-xl py-2.5 px-3 cursor-pointer hover:bg-[#F8F7F4] outline-none">
+                        <Link to="/dashboard" className="w-full text-xs font-medium text-gray-800">Account Settings</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={logout}
+                        className="rounded-xl py-2.5 px-3 cursor-pointer text-red-700 text-xs font-semibold outline-none hover:bg-red-50"
+                      >
+                        Sign Out
+                      </DropdownMenuItem>
+                    </>
+                  ) : (
+                    <DropdownMenuItem asChild className="rounded-xl py-2.5 px-3 cursor-pointer hover:bg-orange-50 outline-none">
+                      <Link to="/login" className="w-full text-xs font-semibold text-[#b94700]">Sign In / Sign Up</Link>
+                    </DropdownMenuItem>
+                  )}
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <button
+              type="button"
+              aria-label="Open navigation"
+              aria-expanded={isMobileMenuOpen}
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="lg:hidden p-2 rounded-full text-gray-700 hover:bg-[#F8F7F4] transition-colors"
+            >
+              <Menu size={18} />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 lg:hidden"
+              onClick={() => setIsMobileMenuOpen(false)}
+            />
+
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: 'spring', damping: 28, stiffness: 240 }}
+              className="fixed top-0 right-0 bottom-0 w-[280px] max-w-full bg-[#FDFDFC] border-l border-gray-200 z-55 shadow-2xl flex flex-col justify-between p-6 lg:hidden text-[#0A0A0A] overflow-y-auto"
+            >
+              <div>
+                <div className="flex justify-between items-center mb-6 pb-4 border-b border-gray-200">
+                  <span className="font-heading text-lg font-black text-[#b94700]">7even</span>
+                  <button
+                    type="button"
+                    aria-label="Close navigation"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="w-8 h-8 rounded-full border border-gray-200 hover:bg-gray-100 flex items-center justify-center text-gray-700 cursor-pointer"
+                  >
+                    &times;
+                  </button>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  {navLinks.map((link) => (
+                    <Link
+                      key={link.label}
+                      to={link.href}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="text-sm font-medium py-3 px-2 rounded-xl hover:bg-[#F8F7F4] flex items-center justify-between text-gray-800"
+                    >
+                      <span>{link.label}</span>
+                      <span className="text-gray-400">→</span>
+                    </Link>
+                  ))}
+                  <Link
+                    to="/search"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="text-sm font-medium py-3 px-2 rounded-xl hover:bg-[#F8F7F4] flex items-center justify-between text-gray-800"
+                  >
+                    <span>All Listings</span>
+                    <span className="text-gray-400">→</span>
+                  </Link>
+                  <Link
+                    to="/bookings"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="text-sm font-medium py-3 px-2 rounded-xl hover:bg-[#F8F7F4] flex items-center justify-between text-gray-800"
+                  >
+                    <span>My Bookings</span>
+                    <span className="text-gray-400">→</span>
+                  </Link>
+                  <Link
+                    to="/become-host"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="text-sm font-semibold py-3 px-2 rounded-xl hover:bg-orange-50 flex items-center justify-between text-[#b94700]"
+                  >
+                    <span>List your home</span>
+                    <span>→</span>
+                  </Link>
+
+                  {isAdmin && (
+                    <Link
+                      to="/admin"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="mt-2 text-sm font-semibold text-[#b94700] py-2.5 px-3 rounded-xl bg-orange-50 flex items-center gap-2"
+                    >
+                      <ShieldCheck size={14} />
+                      <span>Admin Panel</span>
+                    </Link>
+                  )}
+                </div>
+              </div>
+
+              <div className="border-t border-gray-200 pt-5 mt-8 space-y-3">
+                {user ? (
+                  <div className="space-y-3">
+                    <div>
+                      <p className="text-sm font-semibold text-gray-900 truncate">{user.full_name || user.email?.split('@')[0]}</p>
+                      <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        logout();
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className="w-full py-2.5 border border-red-200 text-red-700 hover:bg-red-50 rounded-xl font-semibold text-xs transition-colors"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                ) : (
+                  <Link
+                    to="/login"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block w-full py-3 bg-[#b94700] hover:bg-[#9e3c00] text-white rounded-xl font-semibold text-xs text-center transition-colors"
+                  >
+                    Sign In to Account
+                  </Link>
+                )}
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

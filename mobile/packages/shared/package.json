@@ -1,0 +1,22 @@
+{
+  "name": "@7even/shared",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "tsc --outDir dist --module esnext --target es2020 --moduleResolution bundler --jsx react-jsx --declaration --skipLibCheck --esModuleInterop --strict false src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "^2.1.2",
+    "@supabase/supabase-js": "^2.108.2",
+    "expo-constants": "~17.1.8",
+    "react": "19.0.0",
+    "react-native": "0.79.4",
+    "react-native-webview": "^13.13.5"
+  },
+  "devDependencies": {
+    "@types/react": "~19.0.0",
+    "typescript": "~5.8.2"
+  }
+}

@@ -1,0 +1,9 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {CaptureGate,alignFrames} from '../src/utils/scanAnalysis.ts';
+const w=96,h=54;let seed=12345;const world=Uint8Array.from({length:300*h},()=>{seed=(seed*1664525+1013904223)>>>0;return 40+(seed%170);});
+const frame=(offset=0,dy=0)=>({width:w,height:h,pixels:Uint8Array.from({length:w*h},(_,i)=>world[((Math.floor(i/w)+dy+h)%h)*300+offset+i%w])});
+test('registration finds known horizontal overlap in both directions',()=>{const match=alignFrames(frame(),frame(24));assert.equal(match.x,24);assert.ok(match.score>.99);assert.equal(alignFrames(frame(24),frame()).x,-24);});
+test('automatic shutter requires stability and never recaptures a stationary view',()=>{const g=new CaptureGate();assert.equal(g.inspect(frame(),0).capture,false);assert.equal(g.inspect(frame(),700).capture,true);assert.equal(g.inspect(frame(),3000).capture,false);assert.equal(g.inspect(frame(),6000).guidance,'move');});
+test('new overlapping view captures only after movement settles',()=>{const g=new CaptureGate();g.inspect(frame(),0);g.inspect(frame(),700);assert.equal(g.inspect(frame(24),2000).capture,false);assert.equal(g.inspect(frame(24),2700).capture,true);assert.equal(g.inspect(frame(),4000).capture,false);assert.equal(g.inspect(frame(),4700).guidance,'overlap');});
+test('dark, featureless, excessive motion and vertical drift cannot advance',()=>{const g=new CaptureGate();assert.equal(g.inspect({width:w,height:h,pixels:new Uint8Array(w*h)},0).guidance,'dark');assert.equal(g.inspect({width:w,height:h,pixels:new Uint8Array(w*h).fill(120)},700).guidance,'detail');g.reset();g.inspect(frame(),0);g.inspect(frame(),700);g.inspect(frame(60),2000);assert.equal(g.inspect(frame(60),2700).guidance,'overlap');g.inspect(frame(24,3),4000);assert.equal(g.inspect(frame(24,3),4700).guidance,'level');});

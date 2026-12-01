@@ -1,0 +1,14 @@
+**/node_modules
+**/.expo
+**/.git
+**/.env*
+**/*.log
+**/.validation-export
+**/export-out
+**/dist
+**/android
+**/ios
+**/*.apk
+**/*.aab
+
+android-shell/

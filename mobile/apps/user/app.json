@@ -1,0 +1,63 @@
+{
+  "expo": {
+    "name": "7even Homes",
+    "slug": "7even-homes-user",
+    "version": "1.0.0",
+    "scheme": "7evenhomesuser",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0a0d14"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sevenhomes.user",
+      "associatedDomains": [
+        "applinks:7even-homes-beta.vercel.app"
+      ]
+    },
+    "android": {
+      "package": "com.sevenhomes.user",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0a0d14"
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "7evenhomesuser"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "extra": {
+      "apiUrl": "https://7even-homes-beta.vercel.app",
+      "supabaseUrl": "https://rdwfjzurkswuhrawfggp.supabase.co",
+      "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkd2ZqenVya3N3dWhyYXdmZ2dwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQyOTYyMzgsImV4cCI6MjA5OTg3MjIzOH0.fJy-qWGgJVKfObP4P5hst8LKox80p9JpgckJ5g6t7ps",
+      "appScheme": "7evenhomesuser",
+      "appRole": "user",
+      "eas": {
+        "projectId": "b6ee9353-fb85-46d5-badb-e0974c4ebd8b"
+      },
+      "router": {}
+    },
+    "owner": "wilfredthepele"
+  }
+}

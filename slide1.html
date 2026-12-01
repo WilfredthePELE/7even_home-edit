@@ -1,0 +1,38 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;}
+body{margin:0;background:#0c1422;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1f2d3d;}
+.stage{width:1280px;height:720px;background:#eef3f8;position:relative;overflow:hidden;}
+.header{position:absolute;top:0;left:0;right:0;height:74px;background:#16263d;display:flex;align-items:center;justify-content:space-between;padding:0 34px;}
+.ht{font-size:30px;font-weight:800;color:#fff;}
+.ht .num{color:#5fd0ff;}
+.hs{font-size:15px;color:#a9c2dd;}
+.banner{position:absolute;top:74px;left:0;right:0;height:50px;background:#2c7bb6;color:#fff;display:flex;align-items:center;padding:0 34px;font-size:17px;}
+.content{position:absolute;top:130px;left:34px;right:34px;bottom:104px;display:flex;gap:26px;}
+.text{flex:0 0 470px;overflow:hidden;}
+.chart{flex:1;background:#fff;border-radius:12px;border:1px solid #dde6ef;display:flex;align-items:center;justify-content:center;padding:8px;box-shadow:0 4px 14px rgba(20,40,70,.08);}
+.chart svg{width:100%;height:100%;}
+.lead{font-size:17px;line-height:1.55;color:#33414f;margin:0 0 14px;}
+.kbox{background:#fff;border-radius:10px;border:1px solid #e1e7ee;padding:13px 15px;margin:11px 0;box-shadow:0 2px 8px rgba(20,40,70,.06);}
+.kb-h{font-size:16px;font-weight:700;color:#16263d;margin-bottom:4px;}
+.kb-b{font-size:14px;line-height:1.5;color:#3a4756;}
+.kbox.b{border-left:6px solid #2c7bb6;} .kbox.g{border-left:6px solid #27c08a;}
+.kbox.r{border-left:6px solid #ff5d5d;} .kbox.o{border-left:6px solid #ff9f1c;} .kbox.p{border-left:6px solid #9b6dff;}
+.formula{font-size:22px;color:#ff8c00;background:#fff7ec;border:1px solid #ffd9a8;padding:12px 16px;border-radius:10px;display:inline-block;margin:6px 0;font-family:'Cambria Math',Georgia,serif;}
+.tip{font-size:13px;color:#5b6776;margin-top:12px;border-top:1px solid #dde4ec;padding-top:10px;line-height:1.5;}
+.tip b{color:#16263d;}
+.takeaway{position:absolute;left:34px;right:34px;bottom:46px;height:50px;background:#fff9c4;border:2px dashed #e6c200;border-radius:10px;display:flex;align-items:center;padding:0 18px;font-size:15px;color:#5b4b00;}
+.footer{position:absolute;left:0;right:0;bottom:0;height:34px;background:#16263d;color:#a9c2dd;display:flex;align-items:center;justify-content:space-between;padding:0 34px;font-size:12px;}
+.pg{font-weight:700;color:#5fd0ff;}
+</style></head>
+<body><div class="stage">
+  <div class="header"><span class="ht"><span class="num">1</span> &nbsp;Understanding Regression Error Metrics</span><span class="hs">Session 4 &middot; Kids Edition</span></div>
+  <div class="banner">How good is our model's guess? Four pictures tell the story.</div>
+  <div class="content"><div class="text"><p class="lead">You built a model. Now: <b>is it any good?</b> We measure the gap between what it predicts (&#375;) and what really happened (y).</p>
+   <div class="kbox b"><div class="kb-h">&#128202; Train / Test 80-20</div><div class="kb-b">Split data <b>before</b> training so we score on data the model never saw.</div></div>
+   <div class="kbox g"><div class="kb-h">&#127919; R&sup2;</div><div class="kb-b">How much of the ups-and-downs the model actually explains.</div></div>
+   <div class="kbox r"><div class="kb-h">&sup2; MSE / RMSE</div><div class="kb-b">Average error, squared then square-rooted back to normal units.</div></div>
+   <div class="kbox p"><div class="kb-h">&#12317; MAE</div><div class="kb-b">Average error, taken as-is — every mistake counts the same.</div></div>
+   <div class="tip"><b>Worked example:</b> straight-line fit <b>&#375; = 1.99&middot;x + 1.13</b> on 100 noisy points, tested on 20 held-out points.</div></div><div class="chart"></div></div>
+  <div class="takeaway">&#9733; <b>Takeaway:</b> Four numbers tell you how good a model's predictions are — start by splitting your data.</div>
+  <div class="footer"><span class="pg">Slide 1 / 7</span><span>Trends on AI &middot; Intelligence That Delivers</span></div>
+</div></body></html>

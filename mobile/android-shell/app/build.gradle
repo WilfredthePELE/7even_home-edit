@@ -1,0 +1,29 @@
+apply plugin: 'com.android.application'
+def signing = new Properties()
+signing.load(rootProject.file('signing.properties').newInputStream())
+android {
+    namespace 'com.sevenhomes.web'
+    compileSdk 34
+    defaultConfig { minSdk 26; targetSdk 34; versionCode 20260919; versionName '1.0.20260919' }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            storeFile rootProject.file('sevenhomes-local.jks')
+            storePassword signing['password']
+            keyAlias 'sevenhomes'
+            keyPassword signing['password']
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+    flavorDimensions 'role'
+    productFlavors {
+        user { dimension 'role'; applicationId 'com.sevenhomes.web.user'; resValue 'string', 'app_name', '7even Homes'; buildConfigField 'String', 'START_PATH', '"/"' }
+        host { dimension 'role'; applicationId 'com.sevenhomes.web.host'; resValue 'string', 'app_name', '7even Host'; buildConfigField 'String', 'START_PATH', '"/host/login"' }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+tasks.register('bundleWeb', Sync) {
+    from('../../../dist') { include 'index.html', 'host.html', 'assets/**', 'icons/**', 'images/**', 'manifest.webmanifest' }
+    into 'src/main/assets/web'
+}
+tasks.named('preBuild').configure { dependsOn 'bundleWeb' }

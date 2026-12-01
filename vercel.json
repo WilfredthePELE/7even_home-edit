@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/vercel/vercel/main/packages/vercel-json/schema.json",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "installCommand": "npm ci --loglevel=error --no-audit",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/host", "destination": "/host.html" },
+    { "source": "/host/(.*)", "destination": "/host.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

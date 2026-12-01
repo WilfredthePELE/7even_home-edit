@@ -1,0 +1,37 @@
+import {test,before,after} from 'node:test';
+import assert from 'node:assert/strict';
+process.env.JWT_SECRET='isolated-test-secret-must-never-be-used-in-deployment';
+process.env.SUPABASE_URL='https://supabase.test.invalid';
+process.env.SUPABASE_ANON_KEY='test-public';process.env.SUPABASE_SERVICE_ROLE_KEY='test-service';
+delete process.env.STRIPE_SECRET_KEY;
+const originalFetch=globalThis.fetch;
+const guest='00000000-0000-4000-8000-000000000001';
+const other='00000000-0000-4000-8000-000000000002';
+let writes=[],role='user';
+globalThis.fetch=async(input,options={})=>{
+ const url=String(input);if(!url.startsWith(process.env.SUPABASE_URL))return originalFetch(input,options);
+ if(url.includes('/auth/v1/user'))return new Response('{}',{status:401});
+ const u=new URL(url),table=u.pathname.split('/').at(-1);
+ if(options.method && options.method!=='GET')writes.push({table,options});
+ const data=table==='users'?[{id:guest,email:'guest@example.test',role}]:table==='bookings'?[{id:'booking-1',user_id:other,property_id:'property-1',payment_status:'unpaid',status:'pending',total_amount:180000}]:table==='properties'?[{id:'property-1',created_by:other,status:'approved'}]:table==='scenes'?[{id:'scene-1',property_id:'property-1'}]:[];
+ return new Response(JSON.stringify(data),{headers:{'Content-Type':'application/json'}});
+};
+const {default:app}=await import('../api/index.js');
+const {sign}=await import('../server/runtime.js');
+let server,base;
+before(async()=>{server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));base='http://127.0.0.1:'+server.address().port;});
+after(async()=>{globalThis.fetch=originalFetch;await new Promise(resolve=>server.close(resolve));});
+const request=(path,{method='GET',body,token=sign({userId:guest,email:'guest@example.test',role:'admin'})}={})=>originalFetch(base+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
+test('health and missing endpoint provide honest JSON responses',async()=>{assert.equal((await request('/api/health')).status,200);const r=await request('/api/no-such-route');assert.equal(r.status,404);assert.equal((await r.json()).error,'API route not found');});
+test('guest cannot read another guest booking',async()=>{assert.equal((await request('/api/bookings/booking-1')).status,403);});
+test('current database role overrides stale admin claims',async()=>{role='user';assert.equal((await request('/api/admin/users')).status,403);});
+test('booking creation requires authentication',async()=>{assert.equal((await request('/api/bookings/create',{method:'POST',token:'',body:{total:1,propertyId:'property-1'}})).status,401);});
+test('caller-supplied Google identity cannot take over an account',async()=>{writes=[];const r=await request('/api/auth/google',{method:'POST',body:{google_id:other,email:'admin@example.test'}});assert.equal(r.status,401);assert.equal(writes.length,0);});
+test('host cannot submit or add a tour to another host property',async()=>{role='host';writes=[];assert.equal((await request('/api/host/properties/property-1/submit',{method:'POST',body:{}})).status,403);assert.equal((await request('/api/tours',{method:'POST',body:{propertyId:'property-1',roomName:'Test',imageUrl:'https://example.test/a.jpg'}})).status,403);assert.equal(writes.length,0);role='user';});
+test('guest cannot delete someone else tour',async()=>{writes=[];assert.equal((await request('/api/tours/scene/scene-1',{method:'DELETE'})).status,403);assert.equal(writes.length,0);});
+test('missing payment configuration never creates a booking or reports success',async()=>{writes=[];const r=await request('/api/bookings/create',{method:'POST',body:{propertyId:'property-1',checkIn:'2027-01-01',months:1,paymentMethod:'card',total:1}});assert.equal(r.status,503);assert.equal(writes.length,0);});
+test('manual paid status cannot bypass provider verification',async()=>{role='admin';assert.equal((await request('/api/bookings/booking-1/confirm-payment',{method:'PUT',body:{}})).status,409);role='user';});
+test('unconfigured webhook rejects instead of acknowledging payment',async()=>{const r=await request('/api/payments/webhook',{method:'POST',body:{type:'checkout.session.completed'}});assert.equal(r.status,503);});
+test('empty image body cannot be uploaded',async()=>{assert.equal((await request('/api/upload',{method:'POST',body:{url:'untrusted'}})).status,415);});
+
+test('admin settings persist newly introduced keys with an upsert',async()=>{role='admin';writes=[];const r=await request('/api/admin/settings',{method:'PUT',body:{settings:{support_email:'support@example.test'}}});assert.equal(r.status,200);const write=writes.find(w=>w.table==='platform_settings');assert.equal(write.options.method,'POST');assert.equal(JSON.parse(write.options.body)[0].key,'support_email');assert.match(write.options.headers.Prefer,/merge-duplicates/);role='user';});
