@@ -104,7 +104,7 @@ export default function HostBookings() {
       {/* Bookings List */}
       {loading ? (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="animate-spin text-orange-500" size={32} />
+          <Loader2 className="animate-spin text-rose-900" size={32} />
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-2xl border border-gray-100">
@@ -138,7 +138,7 @@ export default function HostBookings() {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <p className="text-lg font-bold text-orange-600">{formatCurrency(b.totalAmount)}</p>
+                    <p className="text-lg font-bold text-rose-900">{formatCurrency(b.totalAmount)}</p>
                     <span className={cn("text-xs font-bold px-2.5 py-1 rounded-full border", STATUS_COLORS[b.status] || STATUS_COLORS.pending)}>
                       {b.status}
                     </span>

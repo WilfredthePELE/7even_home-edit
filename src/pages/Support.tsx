@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -152,63 +153,47 @@ export default function Support() {
       <Navbar />
 
       {/* Editorial Help Center Hero */}
-      <section className="pt-28 pb-12 border-b border-gray-200 bg-white">
+      <section className="pt-20 sm:pt-28 pb-8 sm:pb-12 border-b border-gray-200 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-gray-600 hover:text-[#b94700] transition-colors mb-6"
+            className="inline-flex items-center gap-2 min-h-[44px] text-xs font-semibold text-gray-600 hover:text-[#7B1E32] transition-colors mb-4 sm:mb-6"
           >
             <ArrowLeft size={14} />
             <span>Back to residences</span>
           </Link>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <p className="text-xs font-semibold tracking-wide text-[#b94700]">
-                7even Homes Guest &amp; Host Support
-              </p>
-              <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#0A0A0A] leading-[1.12]">
-                How can we help with your stay?
-              </h1>
-              <p className="text-sm sm:text-base text-gray-600 max-w-xl leading-relaxed">
-                Get instant answers on reservations, Naira pricing, 3D walkthroughs, or reach our Port Harcourt hospitality desk directly.
-              </p>
+          <div className="max-w-3xl space-y-5">
+            <p className="text-xs font-semibold tracking-wide text-[#7B1E32]">
+              7even Homes Guest &amp; Host Support
+            </p>
+            <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#0A0A0A] leading-[1.12]">
+              How can we help with your stay?
+            </h1>
+            <p className="text-sm sm:text-base text-gray-600 max-w-xl leading-relaxed">
+              Get instant answers on reservations, Naira pricing, 3D walkthroughs, or reach our Port Harcourt hospitality desk directly.
+            </p>
 
-              {/* Search Bar */}
-              <div className="max-w-xl relative pt-1">
-                <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 mt-0.5 text-gray-400" />
-                <input
-                  type="text"
-                  aria-label="Search help articles"
-                  placeholder="Search bookings, payments, 3D tours, or hosting..."
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    setOpenFAQ(0);
-                  }}
-                  className="w-full h-12 pl-11 pr-4 rounded-xl border border-gray-200 bg-[#F8F7F4] focus:bg-white text-sm text-[#0A0A0A] placeholder-gray-500 focus:outline-none focus:border-[#b94700] transition-colors"
-                />
-              </div>
-            </div>
-
-            <div className="lg:col-span-5">
-              <div className="relative rounded-2xl overflow-hidden border border-gray-200 aspect-[16/10] bg-gray-100 shadow-sm">
-                <img
-                  src="/images/ph-courtyard-terrace.jpg"
-                  alt="Port Harcourt courtyard hospitality lounge"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/75 via-black/35 to-transparent text-white">
-                  <p className="text-xs font-semibold">Port Harcourt Concierge Desk</p>
-                  <p className="text-[11px] text-white/85 mt-0.5">{officeHours}</p>
-                </div>
-              </div>
+            {/* Search Bar */}
+            <div className="max-w-xl relative pt-1">
+              <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 mt-0.5 text-gray-400" />
+              <input
+                type="text"
+                aria-label="Search help articles"
+                placeholder="Search bookings, payments, 3D tours, or hosting..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setOpenFAQ(0);
+                }}
+                className="w-full h-12 pl-11 pr-4 rounded-xl border border-gray-200 bg-[#F8F7F4] focus:bg-white text-base sm:text-sm text-[#0A0A0A] placeholder-gray-500 focus:outline-none focus:border-[#7B1E32] transition-colors"
+              />
             </div>
           </div>
         </div>
       </section>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-14">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 lg:py-12 space-y-12 sm:space-y-14">
         {/* Topic Filter Cards */}
         <section>
           <div className="flex items-center justify-between gap-4 mb-5">
@@ -217,7 +202,7 @@ export default function Support() {
               <button
                 type="button"
                 onClick={() => setActiveTopic('all')}
-                className="text-xs font-semibold text-[#b94700] hover:underline cursor-pointer"
+                className="text-xs font-semibold text-[#7B1E32] hover:underline cursor-pointer"
               >
                 Show all topics
               </button>
@@ -237,16 +222,16 @@ export default function Support() {
                     document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                   }}
                   className={cn(
-                    'text-left p-5 rounded-2xl border transition-all cursor-pointer flex flex-col gap-3',
+                    'text-left p-5 rounded-2xl border transition-all duration-150 active:scale-[0.98] cursor-pointer flex flex-col gap-3',
                     selected
-                      ? 'bg-orange-50/70 border-[#b94700] shadow-sm'
+                      ? 'bg-rose-50/70 border-[#7B1E32] shadow-sm'
                       : 'bg-white border-gray-200 hover:border-gray-300 hover:shadow-sm'
                   )}
                 >
                   <div
                     className={cn(
                       'w-10 h-10 rounded-xl flex items-center justify-center',
-                      selected ? 'bg-[#b94700] text-white' : 'bg-[#F8F7F4] text-[#b94700]'
+                      selected ? 'bg-[#7B1E32] text-white' : 'bg-[#F8F7F4] text-[#7B1E32]'
                     )}
                   >
                     <Icon size={18} />
@@ -293,15 +278,25 @@ export default function Support() {
                         size={18}
                         className={cn(
                           'text-gray-500 shrink-0 transition-transform duration-200',
-                          isOpen && 'rotate-180 text-[#b94700]'
+                          isOpen && 'rotate-180 text-[#7B1E32]'
                         )}
                       />
                     </button>
-                    {isOpen && (
-                      <div className="px-5 pb-5 pt-1 text-sm text-gray-600 leading-relaxed bg-[#FDFDFC]">
-                        {faq.a}
-                      </div>
-                    )}
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                          className="overflow-hidden bg-[#FDFDFC]"
+                        >
+                          <div className="px-5 pb-5 pt-1 text-sm text-gray-600 leading-relaxed">
+                            {faq.a}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 );
               })}
@@ -312,58 +307,58 @@ export default function Support() {
         {/* Direct Contact + Message Form Split */}
         <section id="contact" className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left: Direct Channels */}
-          <div className="lg:col-span-5 space-y-4">
-            <h2 className="font-heading text-xl sm:text-2xl font-semibold text-[#0A0A0A]">
+          <div className="lg:col-span-5 bg-[#7B1E32] text-white rounded-2xl p-6 sm:p-7 shadow-sm space-y-4">
+            <h2 className="font-heading text-xl sm:text-2xl font-semibold text-white">
               Direct Port Harcourt Support
             </h2>
-            <p className="text-sm text-gray-600 leading-relaxed">
+            <p className="text-sm text-rose-100/90 leading-relaxed">
               Prefer speaking with a local advisor? Call, email, or visit our Old GRA hospitality desk.
             </p>
 
             <div className="space-y-3 pt-2">
               <a
                 href={`tel:${phoneDisplay.replace(/\s+/g, '')}`}
-                className="flex items-center gap-4 p-4 bg-white rounded-2xl border border-gray-200 hover:border-[#b94700] transition-colors"
+                className="flex items-center gap-4 p-4 bg-white/10 rounded-2xl border border-white/15 hover:bg-white/15 hover:border-white/35 transition-colors"
               >
-                <div className="w-10 h-10 rounded-xl bg-[#F8F7F4] text-[#b94700] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
                   <Phone size={18} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-gray-500">Phone</p>
-                  <p className="text-sm font-semibold text-[#0A0A0A] truncate">{phoneDisplay}</p>
+                  <p className="text-xs font-semibold text-rose-100/80">Phone</p>
+                  <p className="text-sm font-semibold text-white truncate">{phoneDisplay}</p>
                 </div>
               </a>
 
               <a
                 href={`mailto:${emailDisplay}`}
-                className="flex items-center gap-4 p-4 bg-white rounded-2xl border border-gray-200 hover:border-[#b94700] transition-colors"
+                className="flex items-center gap-4 p-4 bg-white/10 rounded-2xl border border-white/15 hover:bg-white/15 hover:border-white/35 transition-colors"
               >
-                <div className="w-10 h-10 rounded-xl bg-[#F8F7F4] text-[#b94700] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
                   <Mail size={18} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-gray-500">Email</p>
-                  <p className="text-sm font-semibold text-[#0A0A0A] truncate">{emailDisplay}</p>
+                  <p className="text-xs font-semibold text-rose-100/80">Email</p>
+                  <p className="text-sm font-semibold text-white truncate">{emailDisplay}</p>
                 </div>
               </a>
 
-              <div className="flex items-center gap-4 p-4 bg-white rounded-2xl border border-gray-200">
-                <div className="w-10 h-10 rounded-xl bg-[#F8F7F4] text-[#2C3E50] flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-4 p-4 bg-white/10 rounded-2xl border border-white/15">
+                <div className="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
                   <Clock size={18} />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-gray-500">Hours</p>
-                  <p className="text-sm font-medium text-[#0A0A0A]">{officeHours}</p>
+                  <p className="text-xs font-semibold text-rose-100/80">Hours</p>
+                  <p className="text-sm font-medium text-white">{officeHours}</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 p-4 bg-white rounded-2xl border border-gray-200">
-                <div className="w-10 h-10 rounded-xl bg-[#F8F7F4] text-[#2C3E50] flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-4 p-4 bg-white/10 rounded-2xl border border-white/15">
+                <div className="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
                   <MapPin size={18} />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-gray-500">Office</p>
-                  <p className="text-sm font-medium text-[#0A0A0A]">{officeAddress}</p>
+                  <p className="text-xs font-semibold text-rose-100/80">Office</p>
+                  <p className="text-sm font-medium text-white">{officeAddress}</p>
                 </div>
               </div>
             </div>
@@ -371,7 +366,7 @@ export default function Support() {
             <div className="pt-2">
               <Link
                 to="/become-host"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-[#b94700] hover:underline"
+                className="inline-flex items-center gap-2 text-xs font-semibold text-rose-100 hover:text-white hover:underline"
               >
                 <Building2 size={14} />
                 <span>Looking to list your property? Become a Host</span>
@@ -414,7 +409,7 @@ export default function Support() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Adaeze Okafor"
-                      className="w-full h-11 px-3.5 rounded-xl border border-gray-200 bg-[#FDFDFC] text-sm focus:outline-none focus:border-[#b94700]"
+                      className="w-full h-11 px-3.5 rounded-xl border border-gray-200 bg-[#FDFDFC] text-base sm:text-sm focus:outline-none focus:border-[#7B1E32]"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -427,7 +422,7 @@ export default function Support() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+234 ..."
-                      className="w-full h-11 px-3.5 rounded-xl border border-gray-200 bg-[#FDFDFC] text-sm focus:outline-none focus:border-[#b94700]"
+                      className="w-full h-11 px-3.5 rounded-xl border border-gray-200 bg-[#FDFDFC] text-base sm:text-sm focus:outline-none focus:border-[#7B1E32]"
                     />
                   </div>
                 </div>
@@ -442,7 +437,7 @@ export default function Support() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full h-11 px-3.5 rounded-xl border border-gray-200 bg-[#FDFDFC] text-sm focus:outline-none focus:border-[#b94700]"
+                    className="w-full h-11 px-3.5 rounded-xl border border-gray-200 bg-[#FDFDFC] text-base sm:text-sm focus:outline-none focus:border-[#7B1E32]"
                   />
                 </div>
 
@@ -456,7 +451,7 @@ export default function Support() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Share your booking reference, preferred neighborhood, or question..."
-                    className="w-full p-3.5 rounded-xl border border-gray-200 bg-[#FDFDFC] text-sm focus:outline-none focus:border-[#b94700] resize-none"
+                    className="w-full p-3.5 rounded-xl border border-gray-200 bg-[#FDFDFC] text-base sm:text-sm focus:outline-none focus:border-[#7B1E32] resize-none"
                   />
                 </div>
 
@@ -469,7 +464,7 @@ export default function Support() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center justify-center gap-2 px-6 h-11 rounded-xl bg-[#b94700] hover:bg-[#9c3c00] text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 px-6 h-11 rounded-xl bg-[#7B1E32] hover:bg-[#9B2C44] text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
                 >
                   {submitting ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
                   <span>{submitting ? 'Sending...' : 'Send Message'}</span>

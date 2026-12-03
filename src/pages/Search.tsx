@@ -117,8 +117,9 @@ export default function Search() {
   };
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-screen bg-[#FDFDFC] pt-16 sm:pt-[72px] pb-24">
+    <>
       <Navbar />
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-screen bg-[#FDFDFC] pt-14 sm:pt-[72px] pb-14 md:pb-20">
 
       {error && (
         <div role="alert" className="p-4 bg-red-50 border-b border-red-200 text-red-800 flex gap-4 items-center justify-between text-sm">
@@ -129,43 +130,62 @@ export default function Search() {
         </div>
       )}
 
-      {/* Search + Category Sticky Toolbar */}
-      <div className="sticky top-16 sm:top-[72px] z-40 bg-[#FDFDFC] border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-2 space-y-3">
-          {/* Row 1: Search bar + controls */}
-          <div className="flex flex-col md:flex-row md:items-center gap-3">
-            <div className="flex items-center gap-2.5 flex-1">
+      {/* Compact Sticky Search Bar + Inline Mobile Controls */}
+      <div className="sticky top-14 sm:top-[72px] z-40 bg-[#FDFDFC]/95 backdrop-blur-md border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3">
+          <div className="flex flex-col md:flex-row md:items-center gap-2.5 md:gap-3">
+            <div className="flex items-center gap-2 flex-1 min-w-0">
               <Link
                 to="/"
                 aria-label="Back to home"
-                className="w-10 h-10 flex items-center justify-center hover:bg-[#F8F7F4] rounded-full transition-colors shrink-0 border border-gray-200 bg-white"
+                className="w-11 h-11 flex items-center justify-center hover:bg-[#F8F7F4] rounded-full transition-colors shrink-0 border border-gray-200 bg-white"
               >
                 <ArrowLeft size={16} />
               </Link>
-              <div className="relative flex-1">
+              <div className="relative flex-1 min-w-0">
                 <input
                   type="search"
                   aria-label="Search homes"
-                  placeholder="Search by neighborhood, title, or feature..."
+                  placeholder="Search area or home..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full text-sm font-medium pl-10 pr-10 h-11 border border-gray-200 focus:border-[#b94700] rounded-full outline-none transition-colors placeholder:text-gray-500 bg-white"
+                  className="w-full text-base sm:text-sm font-medium pl-9 pr-9 h-11 border border-gray-200 focus:border-[#7B1E32] rounded-full outline-none transition-colors placeholder:text-gray-500 bg-white"
                 />
-                <SearchIcon className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <SearchIcon className="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 {searchQuery && (
                   <button
                     type="button"
                     aria-label="Clear search"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800 cursor-pointer"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-gray-500 hover:text-gray-800 cursor-pointer"
                   >
                     <X size={16} />
                   </button>
                 )}
               </div>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowFilters(!showFilters)}
+                aria-label="Toggle filters"
+                className={cn(
+                  "md:hidden rounded-full px-3.5 h-11 text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-all duration-150",
+                  showFilters || activeFilterCount > 0
+                    ? "border-[#7B1E32] text-[#7B1E32] bg-rose-50/70"
+                    : "border-gray-200 text-gray-700 bg-white hover:bg-[#F8F7F4]"
+                )}
+              >
+                <SlidersHorizontal size={14} />
+                <span>Filters</span>
+                {activeFilterCount > 0 && (
+                  <span className="w-4.5 h-4.5 rounded-full bg-[#7B1E32] text-white text-[10px] font-bold flex items-center justify-center">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </Button>
             </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar shrink-0">
+            <div className="hidden md:flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar shrink-0">
               <Button
                 type="button"
                 variant="outline"
@@ -173,14 +193,14 @@ export default function Search() {
                 className={cn(
                   "rounded-full px-4 h-11 text-xs font-semibold flex items-center gap-2 shrink-0 cursor-pointer",
                   showFilters || activeFilterCount > 0
-                    ? "border-[#b94700] text-[#b94700] bg-orange-50/70"
+                    ? "border-[#7B1E32] text-[#7B1E32] bg-rose-50/70"
                     : "border-gray-200 text-gray-700 bg-white hover:bg-[#F8F7F4]"
                 )}
               >
                 <SlidersHorizontal size={14} />
                 <span>Filters</span>
                 {activeFilterCount > 0 && (
-                  <span className="w-5 h-5 rounded-full bg-[#b94700] text-white text-[11px] font-bold flex items-center justify-center">
+                  <span className="w-5 h-5 rounded-full bg-[#7B1E32] text-white text-[11px] font-bold flex items-center justify-center">
                     {activeFilterCount}
                   </span>
                 )}
@@ -194,7 +214,7 @@ export default function Search() {
                   className={cn(
                     "px-3.5 h-11 rounded-full border text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer whitespace-nowrap",
                     bedsCount === n
-                      ? "border-[#b94700] bg-orange-50 text-[#b94700]"
+                      ? "border-[#7B1E32] bg-rose-50 text-[#7B1E32]"
                       : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
                   )}
                 >
@@ -222,18 +242,65 @@ export default function Search() {
                 className={cn(
                   "h-11 px-3.5 rounded-full border transition-colors shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer",
                   showMap
-                    ? "border-[#b94700] bg-orange-50 text-[#b94700]"
+                    ? "border-[#7B1E32] bg-rose-50 text-[#7B1E32]"
                     : "border-gray-200 bg-white text-gray-700 hover:bg-[#F8F7F4]"
                 )}
               >
                 <MapIcon size={15} />
-                <span className="hidden sm:inline">Map</span>
+                <span>Map</span>
               </button>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Category Strip */}
+      {/* Scrollable Mobile Quick Pills + Category Strip (keeps mobile screen uncluttered) */}
+      <div className="bg-[#FDFDFC] border-b border-gray-200">
+        <div className="md:hidden max-w-7xl mx-auto px-4 pt-2.5 pb-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-touch">
+          <button
+            type="button"
+            aria-label="Show map"
+            aria-pressed={showMap}
+            onClick={() => setShowMap(true)}
+            className={cn(
+              "snap-start h-11 px-3.5 rounded-full border transition-all duration-150 active:scale-95 shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap",
+              showMap
+                ? "border-[#7B1E32] bg-rose-50 text-[#7B1E32]"
+                : "border-gray-200 bg-[#0A0A0A] text-white hover:bg-[#2C3E50]"
+            )}
+          >
+            <MapIcon size={14} className="text-rose-300" />
+            <span>Map</span>
+          </button>
+
+          <select
+            aria-label="Sort properties on mobile"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="snap-start text-base sm:text-xs font-semibold text-gray-700 border border-gray-200 rounded-full px-3.5 h-11 bg-white outline-none cursor-pointer shrink-0"
+          >
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+          </select>
+
+          {[1, 2, 3, 4].map((n) => (
+            <button
+              key={n}
+              type="button"
+              onClick={() => setBedsCount(bedsCount === n ? null : n)}
+              className={cn(
+                "snap-start px-3.5 h-11 rounded-full border text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-all duration-150 active:scale-95 cursor-pointer whitespace-nowrap",
+                bedsCount === n
+                  ? "border-[#7B1E32] bg-rose-50 text-[#7B1E32]"
+                  : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
+              )}
+            >
+              <Bed size={13} /> {n}{n === 4 ? '+' : ''} Bed{n === 4 ? 's' : n > 1 ? 's' : ''}
+            </button>
+          ))}
+        </div>
         <CategoryFilter activeId={activeCategoryId} onSelect={handleCategorySelect} />
       </div>
 
@@ -244,6 +311,7 @@ export default function Search() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden bg-[#F8F7F4] border-b border-gray-200"
           >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -259,7 +327,7 @@ export default function Search() {
                         className={cn(
                           "px-3 h-10 rounded-xl border text-xs font-semibold transition-colors cursor-pointer",
                           (t === 'All' && !activeType) || activeType === t
-                            ? "border-[#b94700] bg-orange-50 text-[#b94700]"
+                            ? "border-[#7B1E32] bg-rose-50 text-[#7B1E32]"
                             : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
                         )}
                       >
@@ -280,7 +348,7 @@ export default function Search() {
                         className={cn(
                           "px-3 h-10 rounded-xl border text-xs font-semibold transition-colors cursor-pointer",
                           (n === 'All' && !selectedNeighborhood) || selectedNeighborhood === n
-                            ? "border-[#b94700] bg-orange-50 text-[#b94700]"
+                            ? "border-[#7B1E32] bg-rose-50 text-[#7B1E32]"
                             : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
                         )}
                       >
@@ -323,7 +391,7 @@ export default function Search() {
                         className={cn(
                           "px-3 h-10 rounded-xl border text-xs font-semibold transition-colors cursor-pointer",
                           selectedAmenities.includes(a)
-                            ? "border-[#b94700] bg-orange-50 text-[#b94700]"
+                            ? "border-[#7B1E32] bg-rose-50 text-[#7B1E32]"
                             : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
                         )}
                       >
@@ -339,7 +407,7 @@ export default function Search() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="text-xs font-semibold text-[#b94700] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-[#7B1E32] hover:underline cursor-pointer"
                   >
                     Reset All Filters
                   </button>
@@ -363,7 +431,7 @@ export default function Search() {
           <button
             type="button"
             onClick={() => setDesktopSplitMap((prev) => !prev)}
-            className="hidden xl:inline-flex items-center gap-1.5 text-xs font-semibold text-gray-700 hover:text-[#b94700] border border-gray-200 bg-white px-3.5 h-9 rounded-full cursor-pointer"
+            className="hidden xl:inline-flex items-center gap-1.5 text-xs font-semibold text-gray-700 hover:text-[#7B1E32] border border-gray-200 bg-white px-3.5 h-9 rounded-full cursor-pointer"
           >
             <MapIcon size={14} />
             <span>{desktopSplitMap ? 'Hide split map' : 'Show split map'}</span>
@@ -389,7 +457,7 @@ export default function Search() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mt-4 text-[#b94700] font-semibold text-sm hover:underline cursor-pointer"
+                  className="mt-4 text-[#7B1E32] font-semibold text-sm hover:underline cursor-pointer"
                 >
                   Reset Filters
                 </button>
@@ -402,7 +470,7 @@ export default function Search() {
                   type="button"
                   onClick={loadMore}
                   disabled={loadingMore}
-                  className="min-h-12 px-8 rounded-xl bg-[#b94700] hover:bg-[#9e3c00] text-white text-sm font-semibold"
+                  className="min-h-12 px-8 rounded-xl bg-[#7B1E32] hover:bg-[#9B2C44] text-white text-sm font-semibold"
                 >
                   {loadingMore ? 'Loading more homes…' : 'Load more homes'}
                 </Button>
@@ -420,6 +488,7 @@ export default function Search() {
         </div>
       </div>
 
+
       {/* Fullscreen Map Modal (for mobile & Show map button) */}
       <AnimatePresence>
         {showMap && (
@@ -427,16 +496,16 @@ export default function Search() {
             ref={mapDialog}
             onCancel={() => setShowMap(false)}
             aria-label="Property map"
-            className="fixed inset-0 z-50 bg-white w-screen h-dvh max-w-none max-h-none m-0 p-0 border-0"
+            className="fixed inset-0 z-50 bg-white w-screen h-dvh max-w-none max-h-none m-0 p-0 border-0 animate-fade-soft"
           >
             <div className="h-full flex flex-col">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-white">
-                <h2 className="text-sm font-semibold text-[#0A0A0A]">Map View · Port Harcourt</h2>
+              <div className="flex items-center justify-between px-4 min-h-[56px] border-b border-gray-200 bg-white">
+                <h2 className="font-heading text-sm font-semibold text-[#0A0A0A]">Map View · Port Harcourt</h2>
                 <button
                   type="button"
                   aria-label="Close map"
                   onClick={() => setShowMap(false)}
-                  className="p-2 hover:bg-gray-100 rounded-full cursor-pointer"
+                  className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 active:scale-95 transition-all duration-150 rounded-full cursor-pointer"
                 >
                   <X size={20} />
                 </button>
@@ -451,5 +520,6 @@ export default function Search() {
         )}
       </AnimatePresence>
     </motion.div>
+    </>
   );
 }

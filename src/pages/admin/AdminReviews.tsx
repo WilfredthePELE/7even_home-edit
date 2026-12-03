@@ -100,7 +100,7 @@ export default function AdminReviews() {
             placeholder="Search by title, host, or location..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+            className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-rose-900 focus:border-rose-900"
           />
         </div>
       </div>
@@ -117,7 +117,7 @@ export default function AdminReviews() {
           {filtered.map((review: any) => (
             <div
               key={review.id}
-              className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md hover:border-orange-200 transition-all"
+              className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md hover:border-rose-200 transition-all"
             >
               <div className="flex flex-col sm:flex-row gap-4">
                 {/* Thumbnail */}
@@ -135,7 +135,7 @@ export default function AdminReviews() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div className="min-w-0">
-                      <Link to={`/admin/reviews/${review.id}`} className="text-lg font-bold text-slate-900 hover:text-orange-600 transition-colors truncate block">
+                      <Link to={`/admin/reviews/${review.id}`} className="text-lg font-bold text-slate-900 hover:text-rose-900 transition-colors truncate block">
                         {review.title || 'Untitled'}
                       </Link>
                       <div className="flex items-center gap-3 mt-1 text-sm text-gray-500">
@@ -164,7 +164,7 @@ export default function AdminReviews() {
                       <p className="text-xs text-gray-400">{review.host_email || ''}</p>
                     </div>
                     <Link to={`/admin/reviews/${review.id}`}>
-                      <Button className="bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold shadow-lg shadow-orange-500/25">
+                      <Button className="bg-[#7B1E32] hover:bg-[#9B2C44] text-white rounded-xl font-semibold shadow-lg shadow-rose-900/20">
                         <Eye size={16} className="mr-2" /> Review
                       </Button>
                     </Link>

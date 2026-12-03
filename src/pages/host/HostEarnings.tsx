@@ -28,7 +28,7 @@ export default function HostEarnings() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="animate-spin text-orange-500" size={32} />
+        <Loader2 className="animate-spin text-rose-900" size={32} />
       </div>
     );
   }

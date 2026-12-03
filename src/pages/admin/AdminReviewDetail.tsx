@@ -132,7 +132,7 @@ export default function AdminReviewDetail() {
     return (
       <div className="text-center py-20">
         <p className="text-gray-500">Property not found</p>
-        <Link to="/admin/reviews" className="text-orange-500 mt-2 inline-block">Back to reviews</Link>
+        <Link to="/admin/reviews" className="text-rose-900 mt-2 inline-block">Back to reviews</Link>
       </div>
     );
   }
@@ -191,7 +191,7 @@ export default function AdminReviewDetail() {
           <Button
             onClick={() => setShowSuspendModal(true)}
             variant="outline"
-            className="rounded-xl font-semibold border-orange-200 text-orange-600 hover:bg-orange-50"
+            className="rounded-xl font-semibold border-rose-200 text-rose-900 hover:bg-rose-50"
           >
             <AlertTriangle size={16} className="mr-2" /> Suspend
           </Button>
@@ -314,8 +314,8 @@ export default function AdminReviewDetail() {
                 <p className="text-sm text-gray-500">{host.email}</p>
                 {host.phone && <p className="text-sm text-gray-500">{host.phone}</p>}
                 <div className="flex items-center gap-1 pt-1">
-                  <Shield size={14} className="text-orange-500" />
-                  <span className="text-xs font-medium text-orange-600">{host.role}</span>
+                  <Shield size={14} className="text-rose-900" />
+                  <span className="text-xs font-medium text-rose-900">{host.role}</span>
                 </div>
                 {hostProfile && (
                   <div className="pt-2 space-y-1">
@@ -368,7 +368,7 @@ export default function AdminReviewDetail() {
             {moderationHistory && moderationHistory.length > 0 ? (
               <div className="space-y-3">
                 {moderationHistory.map((log: any) => (
-                  <div key={log.id} className="border-l-2 border-orange-200 pl-3 py-1">
+                  <div key={log.id} className="border-l-2 border-rose-200 pl-3 py-1">
                     <div className="flex items-center gap-2">
                       <Badge className={cn("text-xs", ACTION_BADGES[log.action] || 'bg-gray-100 text-gray-600')}>
                         {ACTION_LABELS[log.action] || log.action}
@@ -479,7 +479,7 @@ export default function AdminReviewDetail() {
                 Cancel
               </Button>
               <Button onClick={handleSuspend} disabled={acting}
-                className="bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold shadow-lg shadow-orange-500/25">
+                className="bg-[#7B1E32] hover:bg-[#9B2C44] text-white rounded-xl font-semibold shadow-lg shadow-rose-900/20">
                 {acting ? <Loader2 className="animate-spin mr-2" size={16} /> : <AlertTriangle size={16} className="mr-2" />}
                 Suspend Listing
               </Button>

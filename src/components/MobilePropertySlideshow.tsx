@@ -55,10 +55,10 @@ export default function MobilePropertySlideshow({ properties }: MobilePropertySl
 
             {/* Top Row Badges */}
             <div className="relative z-10 p-5 flex justify-between items-center w-full pointer-events-none">
-              <span className="bg-orange-600 px-3.5 py-1.5 text-[11px] font-black uppercase tracking-widest text-white rounded-full">
+              <span className="bg-[#7B1E32] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white rounded-full">
                 {currentProperty.type}
               </span>
-              <span className="bg-black/40 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-mono font-bold text-amber-300 rounded-full border border-white/10">
+              <span className="bg-black/45 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-sans font-semibold text-amber-200 rounded-full border border-white/15">
                 {currentProperty.neighborhood}
               </span>
             </div>
@@ -66,39 +66,39 @@ export default function MobilePropertySlideshow({ properties }: MobilePropertySl
             {/* Bottom Row Details Pane */}
             <div className="relative z-10 w-full p-6 bg-gradient-to-t from-black/95 via-black/85 to-transparent text-white pt-16 mt-auto">
               <Link to={`/listing/${currentProperty.id}`}>
-                <h3 className="text-xl font-bold uppercase tracking-wide text-white mb-2 line-clamp-1 hover:text-orange-400 transition-colors">
+                <h3 className="font-heading text-xl font-bold tracking-tight text-white mb-2 line-clamp-1 hover:text-rose-300 transition-colors">
                   {currentProperty.title}
                 </h3>
               </Link>
 
               {/* Grid Specifications */}
-              <div className="flex items-center gap-5 text-gray-300 text-[12px] uppercase font-bold tracking-widest mb-4">
+              <div className="flex items-center gap-5 text-gray-300 text-xs font-medium mb-4 tabular-nums">
                 <div className="flex items-center gap-1.5">
-                  <Bed size={12} className="text-orange-500" />
+                  <Bed size={13} className="text-rose-300" />
                   <span>{currentProperty.beds} Beds</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Bath size={12} className="text-orange-500" />
+                  <Bath size={13} className="text-rose-300" />
                   <span>{currentProperty.baths} Baths</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Maximize size={12} className="text-orange-500" />
+                  <Maximize size={13} className="text-rose-300" />
                   <span>{currentProperty.sqft} sqft</span>
                 </div>
               </div>
 
               {/* Pricing tier & interactive explore CTAs */}
               <div className="flex justify-between items-end">
-                <div className="flex flex-col">
-                  <span className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-0.5">MONTHLY RATE</span>
-                  <span className="text-xl font-extrabold tracking-tight text-white">{formatCurrency(currentProperty.price)}</span>
+                <div className="flex flex-col tabular-nums">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Monthly rate</span>
+                  <span className="font-heading text-xl font-bold tracking-tight text-white">{formatCurrency(currentProperty.price)}</span>
                 </div>
                 
                 <Link 
                   to={`/listing/${currentProperty.id}`}
-                  className="bg-amber-500 hover:bg-amber-600 active:scale-95 text-[#0c0d12] font-black text-[11px] uppercase tracking-widest px-5 py-3 rounded-full shadow-lg transition-all"
+                  className="bg-[#9B2C44] hover:bg-[#7B1E32] active:scale-95 text-white font-bold text-xs uppercase tracking-wider px-5 py-3 rounded-full shadow-lg transition-all"
                 >
-                  BOOK NOW
+                  Book now
                 </Link>
               </div>
             </div>
@@ -133,7 +133,7 @@ export default function MobilePropertySlideshow({ properties }: MobilePropertySl
             onClick={() => setActiveIndex(i)}
             className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
               i === activeIndex 
-                ? 'w-7 bg-orange-600' 
+                ? 'w-7 bg-[#7B1E32]' 
                 : 'w-2 bg-neutral-200 hover:bg-neutral-350'
             }`}
             aria-label={`Go to slide ${i + 1}`}

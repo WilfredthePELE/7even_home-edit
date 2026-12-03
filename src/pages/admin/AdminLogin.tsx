@@ -3,6 +3,7 @@
  */
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Navbar from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { LayoutDashboard, LogIn, Loader2, AlertCircle } from 'lucide-react';
@@ -35,15 +36,17 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-orange-950 flex items-center justify-center p-6">
+    <>
+      <div className="lg:hidden"><Navbar /></div>
+      <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-900 flex items-center justify-center p-4 pt-20 pb-10 sm:p-6 sm:pt-24 sm:pb-12 lg:pt-6 lg:pb-6">
       {/* Background decorative elements */}
-      <div className="absolute inset-0 overflow-hidden">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-rose-900/10 rounded-full blur-3xl" />
       </div>
 
-      <div className="relative max-w-md w-full bg-white rounded-3xl p-10 shadow-2xl border border-gray-100">
-        <div className="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
+      <div className="relative max-w-md w-full bg-white rounded-3xl p-6 sm:p-10 shadow-2xl border border-gray-100">
+        <div className="w-16 h-16 bg-rose-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
           <LayoutDashboard className="text-primary" size={32} />
         </div>
         <h1 className="text-2xl font-heading font-bold text-center mb-2">Admin Access</h1>
@@ -64,7 +67,7 @@ export default function AdminLogin() {
               type="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
-              className="h-12 rounded-xl border-gray-200 focus:border-primary font-medium"
+              className="h-12 rounded-xl border-gray-200 focus:border-primary font-medium text-base sm:text-sm"
               required
             />
           </div>
@@ -75,7 +78,7 @@ export default function AdminLogin() {
               value={password}
               onChange={e => setPassword(e.target.value)}
               placeholder="Enter admin password"
-              className="h-12 rounded-xl border-gray-200 focus:border-primary font-medium"
+              className="h-12 rounded-xl border-gray-200 focus:border-primary font-medium text-base sm:text-sm"
               required
             />
           </div>
@@ -95,5 +98,6 @@ export default function AdminLogin() {
         </p>
       </div>
     </div>
+    </>
   );
 }

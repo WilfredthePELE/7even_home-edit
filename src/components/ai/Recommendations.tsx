@@ -34,7 +34,7 @@ export default function Recommendations({ propertyId }: { propertyId: string; ti
   return (
     <div className="mb-12">
       <div className="flex items-center gap-2 mb-6">
-        <Sparkles size={16} className="text-[#b94700]" />
+        <Sparkles size={16} className="text-[#7B1E32]" />
         <h3 className="font-heading text-lg font-semibold text-[#0A0A0A]">You might also like</h3>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -64,7 +64,7 @@ export default function Recommendations({ propertyId }: { propertyId: string; ti
               <div className="p-4">
                 <h4 className="font-semibold text-sm text-[#0A0A0A] truncate">{p.title}</h4>
                 <p className="text-xs text-gray-600 flex items-center gap-1 mt-1">
-                  <MapPin size={12} className="text-[#b94700]" /> {p.neighborhood} · {p.type}
+                  <MapPin size={12} className="text-[#7B1E32]" /> {p.neighborhood} · {p.type}
                 </p>
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
                   <p className="text-sm font-semibold text-[#0A0A0A]">
@@ -73,7 +73,7 @@ export default function Recommendations({ propertyId }: { propertyId: string; ti
                   </p>
                   {p.rating > 0 && (
                     <span className="flex items-center gap-1 text-xs font-medium text-[#0A0A0A]">
-                      <Star size={12} className="text-[#b94700] fill-current" /> {p.rating}
+                      <Star size={12} className="text-[#7B1E32] fill-current" /> {p.rating}
                     </span>
                   )}
                 </div>

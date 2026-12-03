@@ -10,6 +10,10 @@
   transform: translateY(-2px);
 }
 
+.property-card:active {
+  transform: scale(0.985);
+}
+
 .property-card-link {
   display: block;
   color: #0a0a0a;
@@ -24,6 +28,12 @@
   border-radius: 16px;
   position: relative;
   border: 1px solid #e5e7eb;
+  touch-action: pan-y;
+  transition: box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.property-card:hover .property-card-media {
+  box-shadow: 0 12px 26px -10px rgba(10, 10, 10, 0.12);
 }
 
 .property-card-media > img {
@@ -77,6 +87,10 @@
   transform: translateY(-50%) scale(1.06);
 }
 
+.property-card-nav:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
 .property-card-nav--prev {
   left: 10px;
 }
@@ -95,27 +109,31 @@
   gap: 5px;
   z-index: 2;
   pointer-events: none;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.25);
+  backdrop-filter: blur(4px);
 }
 
 .property-card-dot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: 999px;
   background: rgba(255, 255, 255, 0.6);
-  transition: transform 0.18s ease, background-color 0.18s ease;
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
 }
 
 .property-card-dot--active {
+  width: 14px;
   background: #ffffff;
-  transform: scale(1.2);
 }
 
 .property-card-save {
   position: absolute;
   right: 10px;
   top: 10px;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid #e5e7eb;
   border-radius: 50%;
@@ -124,7 +142,7 @@
   place-items: center;
   cursor: pointer;
   z-index: 4;
-  transition: transform 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s ease, background-color 0.15s ease;
 }
 
 .property-card-save:hover {
@@ -132,10 +150,14 @@
   background: #ffffff;
 }
 
+.property-card-save:active {
+  transform: scale(0.88);
+}
+
 .property-card-save[aria-pressed="true"] {
-  color: var(--primary-accessible, #b94700);
-  background: #fff4ec;
-  border-color: #f3ccb2;
+  color: var(--primary-accessible, #7B1E32);
+  background: #FDF2F4;
+  border-color: #F5D0D8;
 }
 
 .property-card-copy {
@@ -150,8 +172,10 @@
 }
 
 .property-card-location {
+  font-family: var(--font-heading);
   font-size: 14px;
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: #0a0a0a;
   white-space: nowrap;
   overflow: hidden;
@@ -170,12 +194,14 @@
 }
 
 .property-card-rating svg {
-  color: var(--primary-accessible, #b94700);
+  color: var(--primary-accessible, #7B1E32);
 }
 
 .property-card h3 {
+  font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.4;
+  letter-spacing: -0.005em;
   font-weight: 500;
   color: #4b5563;
   margin: 2px 0 4px;
@@ -203,9 +229,11 @@
 }
 
 .property-card-price strong {
+  font-family: var(--font-heading);
   font-size: 16px;
   font-weight: 700;
-  color: var(--primary-accessible, #b94700);
+  letter-spacing: -0.01em;
+  color: var(--primary-accessible, #7B1E32);
 }
 
 .property-card-price > span {

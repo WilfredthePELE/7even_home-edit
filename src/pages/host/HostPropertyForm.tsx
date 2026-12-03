@@ -197,7 +197,7 @@ export default function HostPropertyForm() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="animate-spin text-orange-500" size={32} />
+        <Loader2 className="animate-spin text-rose-900" size={32} />
       </div>
     );
   }
@@ -230,7 +230,7 @@ export default function HostPropertyForm() {
                 className={cn(
                   "flex-1 h-12 rounded-xl border-2 text-sm font-bold uppercase tracking-wider transition-all",
                   form.rentalType === 'shortlet'
-                    ? "border-orange-500 bg-orange-50 text-orange-700"
+                    ? "border-rose-700 bg-rose-50 text-rose-900"
                     : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
                 )}
               >
@@ -242,7 +242,7 @@ export default function HostPropertyForm() {
                 className={cn(
                   "flex-1 h-12 rounded-xl border-2 text-sm font-bold uppercase tracking-wider transition-all",
                   form.rentalType === 'longterm'
-                    ? "border-orange-500 bg-orange-50 text-orange-700"
+                    ? "border-rose-700 bg-rose-50 text-rose-900"
                     : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
                 )}
               >
@@ -261,7 +261,7 @@ export default function HostPropertyForm() {
                 onChange={e => update('price', Number(e.target.value))}
                 placeholder={form.rentalType === 'shortlet' ? 'e.g. 15000' : 'e.g. 250000'}
                 min={0}
-                className="w-full h-11 rounded-xl border border-gray-200 pl-10 pr-4 text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                className="w-full h-11 rounded-xl border border-gray-200 pl-10 pr-4 text-sm focus:ring-2 focus:ring-rose-900 focus:border-rose-900"
               />
             </div>
             {form.price > 0 && (
@@ -279,13 +279,13 @@ export default function HostPropertyForm() {
             <label className="text-xs font-bold uppercase tracking-wider text-gray-500">Title *</label>
             <input value={form.title} onChange={e => update('title', e.target.value)}
               placeholder="e.g. Luxurious 3-Bedroom Apartment in GRA"
-              className="w-full h-11 rounded-xl border border-gray-200 px-4 text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 mt-1" />
+              className="w-full h-11 rounded-xl border border-gray-200 px-4 text-sm focus:ring-2 focus:ring-rose-900 focus:border-rose-900 mt-1" />
           </div>
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-gray-500">Description</label>
             <textarea value={form.description} onChange={e => update('description', e.target.value)}
               placeholder="Describe your property..."
-              rows={4} className="w-full rounded-xl border border-gray-200 p-3 text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 mt-1 resize-none" />
+              rows={4} className="w-full rounded-xl border border-gray-200 p-3 text-sm focus:ring-2 focus:ring-rose-900 focus:border-rose-900 mt-1 resize-none" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -344,7 +344,7 @@ export default function HostPropertyForm() {
           <button
             type="button"
             onClick={() => setShowPanoScanner(true)}
-            className="w-full h-12 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-sm uppercase tracking-widest rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20"
+            className="w-full h-12 bg-gradient-to-r from-[#7B1E32] to-amber-400 hover:from-[#9B2C44] hover:to-amber-500 text-white font-bold text-sm uppercase tracking-widest rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-rose-900/20"
           >
             <RotateCcw size={18} />
             Open 360° Camera Scanner
@@ -356,7 +356,7 @@ export default function HostPropertyForm() {
             </div>
           )}
           {isEdit && id && (
-            <Link to={`/host/properties/${id}/tour`} className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-orange-500 hover:text-orange-600 transition-colors">
+            <Link to={`/host/properties/${id}/tour`} className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-rose-900 hover:text-rose-700 transition-colors">
               <RotateCcw size={14} /> Manage Virtual Tour
             </Link>
           )}
@@ -386,10 +386,10 @@ export default function HostPropertyForm() {
             ))}
             <label className={cn(
               "w-32 h-32 rounded-xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-colors",
-              uploading ? "border-orange-300 bg-orange-50" : "border-gray-200 hover:border-orange-400"
+              uploading ? "border-rose-300 bg-rose-50" : "border-gray-200 hover:border-rose-700"
             )}>
               {uploading ? (
-                <Loader2 className="animate-spin text-orange-500" size={24} />
+                <Loader2 className="animate-spin text-rose-900" size={24} />
               ) : (
                 <>
                   <Upload size={24} className="text-gray-400" />
@@ -410,7 +410,7 @@ export default function HostPropertyForm() {
                 onClick={() => toggleAmenity(a)}
                 className={cn("px-3 py-1.5 rounded-full text-sm font-medium border transition-all",
                   form.amenities.includes(a)
-                    ? "bg-orange-50 border-orange-300 text-orange-700"
+                    ? "bg-rose-50 border-rose-300 text-rose-900"
                     : "bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100"
                 )}>
                 {form.amenities.includes(a) ? '' : <Plus size={12} className="inline mr-1" />}{a}
@@ -425,7 +425,7 @@ export default function HostPropertyForm() {
             Cancel
           </Link>
           <Button type="submit" disabled={saving}
-            className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-xl font-semibold px-6 shadow-lg shadow-orange-500/25">
+            className="bg-gradient-to-r from-[#7B1E32] to-[#9B2C44] hover:from-[#9B2C44] hover:to-[#7B1E32] text-white rounded-xl font-semibold px-6 shadow-lg shadow-rose-900/20">
             {saving ? <Loader2 className="animate-spin mr-2" size={18} /> : <Save size={18} className="mr-2" />}
             {isEdit ? 'Save Changes' : 'Create Property'}
           </Button>

@@ -74,7 +74,7 @@ export default function HostProfile() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="animate-spin text-orange-500" size={32} />
+        <Loader2 className="animate-spin text-rose-900" size={32} />
       </div>
     );
   }
@@ -92,22 +92,22 @@ export default function HostProfile() {
           {form.avatar_url ? (
             <div className="relative">
               <img src={form.avatar_url} alt="avatar"
-                className="w-20 h-20 rounded-2xl object-cover border-2 border-orange-200 shadow-lg shadow-orange-100" />
+                className="w-20 h-20 rounded-2xl object-cover border-2 border-rose-200 shadow-lg shadow-rose-100" />
               <button
                 onClick={() => photoInputRef.current?.click()}
-                className="absolute -bottom-1 -right-1 w-7 h-7 bg-orange-500 rounded-full flex items-center justify-center text-white shadow-lg"
+                className="absolute -bottom-1 -right-1 w-7 h-7 bg-rose-900 rounded-full flex items-center justify-center text-white shadow-lg"
               >
                 <Camera size={14} />
               </button>
             </div>
           ) : (
             <div className="relative">
-              <div className="w-20 h-20 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold shadow-lg shadow-orange-200">
+              <div className="w-20 h-20 bg-gradient-to-br from-rose-300 to-rose-900 rounded-2xl flex items-center justify-center text-white text-2xl font-bold shadow-lg shadow-rose-200">
                 {(form.full_name || user?.email || 'H').charAt(0).toUpperCase()}
               </div>
               <button
                 onClick={() => photoInputRef.current?.click()}
-                className="absolute -bottom-1 -right-1 w-7 h-7 bg-orange-500 rounded-full flex items-center justify-center text-white shadow-lg"
+                className="absolute -bottom-1 -right-1 w-7 h-7 bg-rose-900 rounded-full flex items-center justify-center text-white shadow-lg"
               >
                 <Camera size={14} />
               </button>
@@ -117,7 +117,7 @@ export default function HostProfile() {
             <h3 className="text-lg font-bold text-slate-900">{form.full_name || user?.email}</h3>
             <p className="text-sm text-gray-500">{user?.email}</p>
             <div className="flex items-center gap-2 mt-2 justify-center sm:justify-start">
-              <span className="text-xs font-bold bg-orange-50 text-orange-600 px-2 py-1 rounded-full border border-orange-200">
+              <span className="text-xs font-bold bg-rose-50 text-rose-900 px-2 py-1 rounded-full border border-rose-200">
                 HOST
               </span>
               {profile?.id_verified === 1 && (
@@ -146,7 +146,7 @@ export default function HostProfile() {
         <button
           onClick={() => photoInputRef.current?.click()}
           disabled={uploadingPhoto}
-          className="w-full h-12 mb-6 rounded-xl border-2 border-dashed border-gray-200 hover:border-orange-400 flex items-center justify-center gap-2 text-sm font-bold text-gray-500 hover:text-orange-600 transition-colors disabled:opacity-50"
+          className="w-full h-12 mb-6 rounded-xl border-2 border-dashed border-gray-200 hover:border-rose-700 flex items-center justify-center gap-2 text-sm font-bold text-gray-500 hover:text-rose-900 transition-colors disabled:opacity-50"
         >
           {uploadingPhoto ? (
             <Loader2 size={16} className="animate-spin" />
@@ -177,12 +177,12 @@ export default function HostProfile() {
             <label className="text-xs font-bold uppercase tracking-wider text-gray-500">Bio</label>
             <textarea value={form.bio} onChange={e => setForm(p => ({ ...p, bio: e.target.value }))}
               placeholder="Tell guests about yourself..."
-              rows={4} className="w-full rounded-xl border border-gray-200 p-3 text-sm focus:ring-2 focus:ring-orange-500 mt-1 resize-none" />
+              rows={4} className="w-full rounded-xl border border-gray-200 p-3 text-sm focus:ring-2 focus:ring-rose-900 mt-1 resize-none" />
           </div>
 
           <div className="flex items-center gap-3 pt-2">
             <Button type="submit" disabled={saving}
-              className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-xl font-semibold shadow-lg shadow-orange-500/25">
+              className="bg-gradient-to-r from-[#7B1E32] to-[#9B2C44] hover:from-[#9B2C44] hover:to-[#7B1E32] text-white rounded-xl font-semibold shadow-lg shadow-rose-900/20">
               {saving ? <Loader2 className="animate-spin mr-2" size={18} /> : <Save size={18} className="mr-2" />}
               Save Profile
             </Button>

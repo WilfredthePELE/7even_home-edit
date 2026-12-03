@@ -1,49 +1,66 @@
-import {lazy,Suspense} from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import RouteBoundary from '@/components/RouteBoundary';
 /**
  * App.tsx — 7even Homes Router
  * Public routes + admin + host dashboard routes
  */
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 
+function lazyWithRetry<T extends ComponentType<any>>(
+  loader: () => Promise<{ default: T }>
+) {
+  return lazy(async () => {
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        return await loader();
+      } catch (err) {
+        lastError = err;
+        await new Promise((r) => setTimeout(r, 250 * (attempt + 1)));
+      }
+    }
+    throw lastError;
+  });
+}
+
 import Home from '@/pages/Home';
-const Search=lazy(()=>import('@/pages/Search'));
-const ListingDetail=lazy(()=>import('@/pages/ListingDetail'));
-const MyBookings=lazy(()=>import('@/pages/MyBookings'));
-const Checkout=lazy(()=>import('@/pages/Checkout'));
-const Admin=lazy(()=>import('@/pages/Admin'));
+import Search from '@/pages/Search';
+import MyBookings from '@/pages/MyBookings';
+import Checkout from '@/pages/Checkout';
+import BecomeHost from '@/pages/BecomeHost';
+import Login from '@/pages/Login';
+import Support from '@/pages/Support';
+import UserDashboard from '@/pages/UserDashboard';
+
+const ListingDetail = lazyWithRetry(() => import('@/pages/ListingDetail'));
 import AdminLayout from '@/components/layout/AdminLayout';
-const AdminLogin=lazy(()=>import('@/pages/admin/AdminLogin'));
-const AdminDashboard=lazy(()=>import('@/pages/admin/AdminDashboard'));
-const AdminProperties=lazy(()=>import('@/pages/admin/AdminProperties'));
-const AdminPropertyForm=lazy(()=>import('@/pages/admin/AdminPropertyForm'));
-const AdminBookings=lazy(()=>import('@/pages/admin/AdminBookings'));
-const AdminUsers=lazy(()=>import('@/pages/admin/AdminUsers'));
-const AdminAnalytics=lazy(()=>import('@/pages/admin/AdminAnalytics'));
-const AdminLogs=lazy(()=>import('@/pages/admin/AdminLogs'));
-const AdminSettings=lazy(()=>import('@/pages/admin/AdminSettings'));
-const AdminLeads=lazy(()=>import('@/pages/admin/AdminLeads'));
-const AdminReviews=lazy(()=>import('@/pages/admin/AdminReviews'));
-const AdminReviewDetail=lazy(()=>import('@/pages/admin/AdminReviewDetail'));
+const AdminLogin = lazyWithRetry(() => import('@/pages/admin/AdminLogin'));
+const AdminDashboard = lazyWithRetry(() => import('@/pages/admin/AdminDashboard'));
+const AdminProperties = lazyWithRetry(() => import('@/pages/admin/AdminProperties'));
+const AdminPropertyForm = lazyWithRetry(() => import('@/pages/admin/AdminPropertyForm'));
+const AdminBookings = lazyWithRetry(() => import('@/pages/admin/AdminBookings'));
+const AdminUsers = lazyWithRetry(() => import('@/pages/admin/AdminUsers'));
+const AdminAnalytics = lazyWithRetry(() => import('@/pages/admin/AdminAnalytics'));
+const AdminLogs = lazyWithRetry(() => import('@/pages/admin/AdminLogs'));
+const AdminSettings = lazyWithRetry(() => import('@/pages/admin/AdminSettings'));
+const AdminLeads = lazyWithRetry(() => import('@/pages/admin/AdminLeads'));
+const AdminReviews = lazyWithRetry(() => import('@/pages/admin/AdminReviews'));
+const AdminReviewDetail = lazyWithRetry(() => import('@/pages/admin/AdminReviewDetail'));
 import HostLayout from '@/components/layout/HostLayout';
-const HostLogin=lazy(()=>import('@/pages/host/HostLogin'));
-const HostDashboard=lazy(()=>import('@/pages/host/HostDashboard'));
-const HostProperties=lazy(()=>import('@/pages/host/HostProperties'));
-const HostPropertyForm=lazy(()=>import('@/pages/host/HostPropertyForm'));
-const HostBookings=lazy(()=>import('@/pages/host/HostBookings'));
-const HostCalendar=lazy(()=>import('@/pages/host/HostCalendar'));
-const HostEarnings=lazy(()=>import('@/pages/host/HostEarnings'));
-const HostMessages=lazy(()=>import('@/pages/host/HostMessages'));
-const HostProfile=lazy(()=>import('@/pages/host/HostProfile'));
-const HostSettings=lazy(()=>import('@/pages/host/HostSettings'));
-const HostTour=lazy(()=>import('@/pages/host/HostTour'));
-const BecomeHost=lazy(()=>import('@/pages/BecomeHost'));
-const Login=lazy(()=>import('@/pages/Login'));
-const Support=lazy(()=>import('@/pages/Support'));
-const UserDashboard=lazy(()=>import('@/pages/UserDashboard'));
-import MobileBottomNav from '@/components/layout/MobileBottomNav';
-import { AnimatePresence } from 'motion/react';
+const HostLogin = lazyWithRetry(() => import('@/pages/host/HostLogin'));
+const HostDashboard = lazyWithRetry(() => import('@/pages/host/HostDashboard'));
+const HostProperties = lazyWithRetry(() => import('@/pages/host/HostProperties'));
+const HostPropertyForm = lazyWithRetry(() => import('@/pages/host/HostPropertyForm'));
+const HostBookings = lazyWithRetry(() => import('@/pages/host/HostBookings'));
+const HostCalendar = lazyWithRetry(() => import('@/pages/host/HostCalendar'));
+const HostEarnings = lazyWithRetry(() => import('@/pages/host/HostEarnings'));
+const HostMessages = lazyWithRetry(() => import('@/pages/host/HostMessages'));
+const HostProfile = lazyWithRetry(() => import('@/pages/host/HostProfile'));
+const HostSettings = lazyWithRetry(() => import('@/pages/host/HostSettings'));
+const HostTour = lazyWithRetry(() => import('@/pages/host/HostTour'));
+import Navbar from '@/components/layout/Navbar';
+import { MotionConfig } from 'motion/react';
 import GoogleMapsWrapper from '@/components/GoogleMapsWrapper';
 import { api } from '@/services/api';
 
@@ -75,11 +92,10 @@ export default function App() {
   return (
     <>
 
-      <RouteBoundary><Suspense fallback={<main role="status" className="min-h-screen grid place-items-center text-primary">Loading your page…</main>}><GoogleMapsWrapper>
+      <RouteBoundary><Suspense fallback={<main role="status" className="min-h-screen grid place-items-center text-primary">Loading your page…</main>}><MotionConfig reducedMotion="user"><GoogleMapsWrapper>
         <Router>
           <ScrollToTop />
-          <AnimatePresence mode="wait">
-            <Routes>
+          <Routes>
               {/* Public routes */}
               <Route path="/" element={<Home />} />
               <Route path="/search" element={<Search />} />
@@ -132,12 +148,10 @@ export default function App() {
                 <Route path="settings" element={<HostSettings />} />
                 <Route path="properties/:id/tour" element={<HostTour />} />
               </Route>
-              <Route path="*" element={<main className="p-12 pt-32">Page not found. <a href="/">Return home</a></main>} />
-            </Routes>
-          </AnimatePresence>
-          <MobileBottomNav />
+              <Route path="*" element={<><Navbar /><main className="p-6 sm:p-12 pt-24 sm:pt-32 pb-12 text-center">Page not found. <a href="/" className="text-[#7B1E32] font-semibold underline">Return home</a></main></>} />
+          </Routes>
         </Router>
-      </GoogleMapsWrapper></Suspense></RouteBoundary>
+      </GoogleMapsWrapper></MotionConfig></Suspense></RouteBoundary>
     </>
   );
 }

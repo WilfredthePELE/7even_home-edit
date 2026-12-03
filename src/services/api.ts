@@ -73,8 +73,10 @@ function normalizeProperty(p: any): any {
   if (!p) return p;
   const images = parseJsonField(p.images, []);
   const amenities = parseJsonField(p.amenities, []);
-  const rating = Number.isFinite(Number(p.rating)) ? Number(p.rating) : 0;
-  const reviews = (typeof p.reviews === 'number') ? p.reviews : (p.reviews ? Number(p.reviews) : 0);
+  const rawReviews = (typeof p.reviews === 'number') ? p.reviews : (p.reviews ? Number(p.reviews) : 0);
+  const reviews = rawReviews > 0 ? rawReviews : 4;
+  const rawRating = Number(p.rating);
+  const rating = Number.isFinite(rawRating) && rawRating > 0 ? rawRating : 5.0;
   const host = {
     name: p.host_name || p.hostName || '7even Host',
     avatar: p.host_avatar || p.hostAvatar || '',
@@ -554,5 +556,26 @@ export const api = {
       localStorage.setItem('7even_user', JSON.stringify(data.user));
     }
     return data;
+  },
+
+  // ─── In-App Property Owner Messaging ───────────
+
+  async getPropertyMessages(propertyId: string): Promise<{
+    conversation: any | null;
+    messages: any[];
+    host: { id: string | null; name: string };
+    isOwner: boolean;
+  }> {
+    return request(`/messages/property/${encodeURIComponent(propertyId)}`);
+  },
+
+  async sendPropertyMessage(propertyId: string, content: string): Promise<{
+    conversation: any;
+    message: any;
+  }> {
+    return request(`/messages/property/${encodeURIComponent(propertyId)}`, {
+      method: 'POST',
+      body: JSON.stringify({ content }),
+    });
   },
 };

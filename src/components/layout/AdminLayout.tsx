@@ -40,7 +40,7 @@ function AdminSidebar({ collapsed, onToggle, mobile }: { collapsed: boolean; onT
           </button>
         )}
         <Link to="/" className="flex items-center gap-2 group">
-          <span className="text-sm font-black tracking-wider lowercase text-orange-500 group-hover:text-orange-400 transition-colors">7even</span>
+          <span className="text-sm font-black tracking-wider lowercase text-rose-300 group-hover:text-rose-200 transition-colors">7even</span>
           {(!collapsed || mobile) && <span className="text-xs font-bold tracking-[0.15em] text-white/70">ADMIN</span>}
         </Link>
       </div>
@@ -54,12 +54,12 @@ function AdminSidebar({ collapsed, onToggle, mobile }: { collapsed: boolean; onT
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 relative group",
                 isActive
-                  ? "bg-orange-500/10 text-orange-400"
-                  : "text-slate-500 hover:text-white hover:bg-white/[0.04]"
+                  ? "bg-rose-900/35 text-rose-200"
+                  : "text-slate-400 hover:text-white hover:bg-white/[0.04]"
               )}
             >
-              {isActive && <motion.div layoutId="admin-nav-active" className="absolute left-0 w-1 h-5 bg-orange-500 rounded-r-full" />}
-              <item.icon size={18} className={cn("shrink-0", isActive ? "text-orange-400" : "text-slate-500 group-hover:text-white transition-colors")} />
+              {isActive && <motion.div layoutId="admin-nav-active" className="absolute left-0 w-1 h-5 bg-rose-400 rounded-r-full" />}
+              <item.icon size={18} className={cn("shrink-0", isActive ? "text-rose-300" : "text-slate-400 group-hover:text-white transition-colors")} />
               {(!collapsed || mobile) && <span className="text-xs font-semibold tracking-wide">{item.label}</span>}
             </Link>
           );
@@ -67,7 +67,7 @@ function AdminSidebar({ collapsed, onToggle, mobile }: { collapsed: boolean; onT
         {(!collapsed || mobile) && (
           <div className="pt-4 px-1">
             <Link to="/admin/properties/new">
-              <div className="flex items-center gap-2 w-full py-2.5 px-3 bg-orange-500 hover:bg-orange-600 text-white font-bold text-[11px] uppercase tracking-wider rounded-xl transition-all shadow-lg shadow-orange-500/20 cursor-pointer">
+              <div className="flex items-center gap-2 w-full py-2.5 px-3 bg-[#7B1E32] hover:bg-[#9B2C44] text-white font-bold text-[11px] uppercase tracking-wider rounded-xl transition-all shadow-lg shadow-rose-950/30 cursor-pointer">
                 <PlusCircle size={16} />
                 <span>New Property</span>
               </div>
@@ -82,7 +82,7 @@ function AdminSidebar({ collapsed, onToggle, mobile }: { collapsed: boolean; onT
           "flex items-center gap-3 p-2 rounded-xl hover:bg-white/[0.04] transition-all w-full text-left group",
           collapsed && !mobile && "justify-center"
         )}>
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-700 to-rose-900 flex items-center justify-center shrink-0">
             <Shield size={14} className="text-white" />
           </div>
           {(!collapsed || mobile) && (
@@ -106,7 +106,7 @@ function TopNav({ collapsed }: { collapsed: boolean }) {
 
   return (
     <header className={cn(
-      "h-16 bg-white/80 backdrop-blur-xl border-b border-gray-200/60 fixed top-0 right-0 z-40 flex items-center justify-between px-4 lg:px-6 transition-all duration-300",
+      "hidden lg:flex h-16 bg-white/80 backdrop-blur-xl border-b border-gray-200/60 fixed top-0 right-0 z-40 items-center justify-between px-4 lg:px-6 transition-all duration-300",
       collapsed ? "lg:left-[72px]" : "lg:left-[260px]"
     )}>
       <div className="flex items-center gap-4">
@@ -116,7 +116,7 @@ function TopNav({ collapsed }: { collapsed: boolean }) {
         <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md bg-gray-100 text-[10px] font-mono text-gray-400 border border-gray-200">⌘K</kbd>
       </div>
       <div className="flex items-center gap-3">
-        <Link to="/" className="text-[11px] font-semibold text-gray-400 hover:text-orange-500 flex items-center gap-1.5 transition-colors px-3 py-1.5 rounded-lg hover:bg-orange-50">
+        <Link to="/" className="text-[11px] font-semibold text-gray-400 hover:text-rose-900 flex items-center gap-1.5 transition-colors px-3 py-1.5 rounded-lg hover:bg-rose-50">
           <Home size={14} /> View Site
         </Link>
         <button className="relative p-2 rounded-xl hover:bg-gray-100 transition-colors">
@@ -124,7 +124,7 @@ function TopNav({ collapsed }: { collapsed: boolean }) {
           <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white" />
         </button>
         <div className="flex items-center gap-2.5 pl-3 border-l border-gray-200">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-700 to-rose-900 flex items-center justify-center">
             <Shield size={13} className="text-white" />
           </div>
           <div className="hidden sm:block">
@@ -170,18 +170,18 @@ export default function AdminLayout() {
 
       {/* Mobile Top Bar */}
       <div className="lg:hidden fixed top-0 left-0 right-0 h-14 bg-[#0a0d14] flex items-center justify-between px-4 z-40">
-        <Link to="/" className="flex items-center gap-2">
-          <span className="text-sm font-black tracking-wider lowercase text-orange-500">7even</span>
-          <span className="text-[10px] font-bold tracking-[0.15em] text-white/70">ADMIN</span>
+        <Link to="/" className="flex items-center gap-2 min-h-[44px]">
+          <span className="text-base font-black tracking-tight lowercase text-rose-300">7even</span>
+          <span className="text-[10px] font-bold tracking-[0.15em] text-white/80">ADMIN</span>
         </Link>
-        <button onClick={() => setMobileOpen(true)} className="text-white/80 p-2">
+        <button type="button" aria-label="Open admin menu" onClick={() => setMobileOpen(true)} className="text-white/90 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl hover:bg-white/10">
           <Menu size={20} />
         </button>
       </div>
 
       {/* Main Content */}
       <main className={cn(
-        "pt-16 lg:pt-20 pb-8 px-4 lg:px-8 transition-all duration-300 min-h-screen",
+        "pt-16 lg:pt-20 pb-10 lg:pb-8 px-4 lg:px-8 transition-all duration-300 min-h-screen",
         collapsed ? "lg:ml-[72px]" : "lg:ml-[260px]"
       )}>
         <div className="max-w-7xl mx-auto">

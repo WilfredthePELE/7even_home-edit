@@ -67,6 +67,15 @@ export default function Navbar() {
     setIsMobileMenuOpen(false);
   }, [location.pathname, location.search]);
 
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isMobileMenuOpen]);
+
   return (
     <>
       <header
@@ -75,11 +84,11 @@ export default function Navbar() {
           isScrolled ? "border-gray-200 shadow-xs" : "border-gray-100"
         )}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4 sm:gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-8">
           {/* Zone 1: Brand mark */}
           <Link
             to="/"
-            className="font-heading text-xl font-black tracking-tight text-[#b94700] hover:text-[#D35400] transition-colors whitespace-nowrap shrink-0"
+            className="font-heading text-xl font-extrabold tracking-tight text-[#7B1E32] hover:text-[#9B2C44] transition-colors whitespace-nowrap shrink-0 inline-flex items-center min-h-[44px] pr-1"
           >
             7even
           </Link>
@@ -95,7 +104,7 @@ export default function Navbar() {
                   className={cn(
                     "text-sm font-medium transition-colors whitespace-nowrap shrink-0 py-1 border-b-2",
                     active
-                      ? "text-[#0A0A0A] border-[#b94700] font-semibold"
+                      ? "text-[#0A0A0A] border-[#7B1E32] font-semibold"
                       : "text-gray-600 border-transparent hover:text-[#0A0A0A]"
                   )}
                 >
@@ -106,7 +115,7 @@ export default function Navbar() {
           </nav>
 
           {/* Zone 3: Primary host & account actions */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link
               to="/become-host"
               className="hidden md:inline-flex items-center h-10 px-3.5 rounded-full text-xs font-semibold text-[#0A0A0A] hover:bg-[#F8F7F4] transition-colors whitespace-nowrap shrink-0"
@@ -121,9 +130,9 @@ export default function Navbar() {
                 <button
                   type="button"
                   aria-label="Account menu"
-                  className="flex items-center gap-2 h-10 pl-3 pr-1.5 rounded-full border border-gray-200 bg-white hover:shadow-sm transition-all cursor-pointer shrink-0"
+                  className="flex items-center justify-center gap-2 w-10 h-10 p-0 lg:w-auto lg:h-11 lg:pl-3 lg:pr-1.5 rounded-full border border-gray-200 bg-white hover:shadow-sm active:scale-95 transition-all duration-150 cursor-pointer shrink-0"
                 >
-                  <Menu size={15} className="text-gray-700" />
+                  <Menu size={15} className="hidden lg:block text-gray-700" />
                   <div className="w-7 h-7 rounded-full bg-[#2C3E50] text-white flex items-center justify-center text-xs font-semibold overflow-hidden">
                     {user?.full_name ? (
                       <span>{user.full_name.charAt(0).toUpperCase()}</span>
@@ -144,8 +153,8 @@ export default function Navbar() {
                 </div>
                 <div className="space-y-0.5">
                   {isAdmin && (
-                    <DropdownMenuItem asChild className="rounded-xl py-2.5 px-3 cursor-pointer bg-orange-50/70 hover:bg-orange-50 outline-none">
-                      <Link to="/admin" className="w-full text-xs font-semibold text-[#b94700] flex items-center gap-2">
+                    <DropdownMenuItem asChild className="rounded-xl py-2.5 px-3 cursor-pointer bg-rose-50/70 hover:bg-rose-50 outline-none">
+                      <Link to="/admin" className="w-full text-xs font-semibold text-[#7B1E32] flex items-center gap-2">
                         <ShieldCheck size={14} />
                         Admin Control
                       </Link>
@@ -177,8 +186,8 @@ export default function Navbar() {
                       </DropdownMenuItem>
                     </>
                   ) : (
-                    <DropdownMenuItem asChild className="rounded-xl py-2.5 px-3 cursor-pointer hover:bg-orange-50 outline-none">
-                      <Link to="/login" className="w-full text-xs font-semibold text-[#b94700]">Sign In / Sign Up</Link>
+                    <DropdownMenuItem asChild className="rounded-xl py-2.5 px-3 cursor-pointer hover:bg-rose-50 outline-none">
+                      <Link to="/login" className="w-full text-xs font-semibold text-[#7B1E32]">Sign In / Sign Up</Link>
                     </DropdownMenuItem>
                   )}
                 </div>
@@ -190,7 +199,7 @@ export default function Navbar() {
               aria-label="Open navigation"
               aria-expanded={isMobileMenuOpen}
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-2 rounded-full text-gray-700 hover:bg-[#F8F7F4] transition-colors"
+              className="lg:hidden w-10 h-10 rounded-full border border-gray-200 bg-white text-gray-700 hover:bg-[#F8F7F4] active:scale-95 transition-all duration-150 inline-flex items-center justify-center cursor-pointer"
             >
               <Menu size={18} />
             </button>
@@ -205,7 +214,8 @@ export default function Navbar() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 lg:hidden"
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+              className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 lg:hidden"
               onClick={() => setIsMobileMenuOpen(false)}
             />
 
@@ -213,17 +223,17 @@ export default function Navbar() {
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
-              transition={{ type: 'spring', damping: 28, stiffness: 240 }}
-              className="fixed top-0 right-0 bottom-0 w-[280px] max-w-full bg-[#FDFDFC] border-l border-gray-200 z-55 shadow-2xl flex flex-col justify-between p-6 lg:hidden text-[#0A0A0A] overflow-y-auto"
+              transition={{ type: 'spring', damping: 34, stiffness: 360, mass: 0.8 }}
+              className="fixed top-0 right-0 bottom-0 w-[290px] max-w-[86vw] bg-[#FDFDFC] border-l border-gray-200 z-[60] shadow-2xl flex flex-col justify-between p-6 pb-[calc(2rem+env(safe-area-inset-bottom))] lg:hidden text-[#0A0A0A] overflow-y-auto overscroll-contain"
             >
               <div>
                 <div className="flex justify-between items-center mb-6 pb-4 border-b border-gray-200">
-                  <span className="font-heading text-lg font-black text-[#b94700]">7even</span>
+                  <span className="font-heading text-lg font-extrabold text-[#7B1E32]">7even</span>
                   <button
                     type="button"
                     aria-label="Close navigation"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="w-8 h-8 rounded-full border border-gray-200 hover:bg-gray-100 flex items-center justify-center text-gray-700 cursor-pointer"
+                    className="w-11 h-11 rounded-full border border-gray-200 hover:bg-gray-100 active:scale-95 transition-all duration-150 flex items-center justify-center text-gray-700 cursor-pointer"
                   >
                     &times;
                   </button>
@@ -235,7 +245,7 @@ export default function Navbar() {
                       key={link.label}
                       to={link.href}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="text-sm font-medium py-3 px-2 rounded-xl hover:bg-[#F8F7F4] flex items-center justify-between text-gray-800"
+                      className="text-sm font-medium min-h-[44px] py-2.5 px-3 rounded-xl hover:bg-[#F8F7F4] active:scale-[0.98] transition-all duration-150 flex items-center justify-between text-gray-800"
                     >
                       <span>{link.label}</span>
                       <span className="text-gray-400">→</span>
@@ -244,7 +254,7 @@ export default function Navbar() {
                   <Link
                     to="/search"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="text-sm font-medium py-3 px-2 rounded-xl hover:bg-[#F8F7F4] flex items-center justify-between text-gray-800"
+                    className="text-sm font-medium min-h-[44px] py-2.5 px-3 rounded-xl hover:bg-[#F8F7F4] active:scale-[0.98] transition-all duration-150 flex items-center justify-between text-gray-800"
                   >
                     <span>All Listings</span>
                     <span className="text-gray-400">→</span>
@@ -252,7 +262,7 @@ export default function Navbar() {
                   <Link
                     to="/bookings"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="text-sm font-medium py-3 px-2 rounded-xl hover:bg-[#F8F7F4] flex items-center justify-between text-gray-800"
+                    className="text-sm font-medium min-h-[44px] py-2.5 px-3 rounded-xl hover:bg-[#F8F7F4] active:scale-[0.98] transition-all duration-150 flex items-center justify-between text-gray-800"
                   >
                     <span>My Bookings</span>
                     <span className="text-gray-400">→</span>
@@ -260,7 +270,7 @@ export default function Navbar() {
                   <Link
                     to="/become-host"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="text-sm font-semibold py-3 px-2 rounded-xl hover:bg-orange-50 flex items-center justify-between text-[#b94700]"
+                    className="text-sm font-semibold min-h-[44px] py-2.5 px-3 rounded-xl hover:bg-rose-50 active:scale-[0.98] transition-all duration-150 flex items-center justify-between text-[#7B1E32]"
                   >
                     <span>List your home</span>
                     <span>→</span>
@@ -270,7 +280,7 @@ export default function Navbar() {
                     <Link
                       to="/admin"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="mt-2 text-sm font-semibold text-[#b94700] py-2.5 px-3 rounded-xl bg-orange-50 flex items-center gap-2"
+                      className="mt-2 text-sm font-semibold text-[#7B1E32] py-2.5 px-3 rounded-xl bg-rose-50 flex items-center gap-2"
                     >
                       <ShieldCheck size={14} />
                       <span>Admin Panel</span>
@@ -301,7 +311,7 @@ export default function Navbar() {
                   <Link
                     to="/login"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="block w-full py-3 bg-[#b94700] hover:bg-[#9e3c00] text-white rounded-xl font-semibold text-xs text-center transition-colors"
+                    className="block w-full py-3 bg-[#7B1E32] hover:bg-[#9B2C44] text-white rounded-xl font-semibold text-xs text-center transition-colors"
                   >
                     Sign In to Account
                   </Link>

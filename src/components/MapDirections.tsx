@@ -36,7 +36,7 @@ function RouteDisplay({ origin, destination, onRouteFound }: {
         const route = routes[0];
         const newPolylines = route.createPolylines();
         newPolylines.forEach(p => {
-          p.setOptions({ strokeColor: '#F97316', strokeWeight: 5, strokeOpacity: 0.8 });
+          p.setOptions({ strokeColor: '#7B1E32', strokeWeight: 5, strokeOpacity: 0.8 });
           p.setMap(map);
         });
         polylinesRef.current = newPolylines;
@@ -99,9 +99,9 @@ export default function MapDirections({ destination, title }: MapDirectionsProps
           className="flex flex-col items-center gap-4 p-8 rounded-2xl hover:bg-white/60 transition-colors cursor-pointer group"
         >
           <div className="w-20 h-20 bg-white rounded-full shadow-lg flex items-center justify-center group-hover:scale-105 transition-transform">
-            <Navigation size={32} className="text-orange-500" />
+            <Navigation size={32} className="text-rose-900" />
           </div>
-          <span className="text-sm font-medium text-gray-600 group-hover:text-orange-600 transition-colors">
+          <span className="text-sm font-medium text-gray-600 group-hover:text-rose-900 transition-colors">
             Open in Google Maps
           </span>
         </button>
@@ -112,7 +112,7 @@ export default function MapDirections({ destination, title }: MapDirectionsProps
   if (loading) {
     return (
       <div className="w-full h-[400px] bg-gray-100 flex items-center justify-center rounded-2xl">
-        <Loader2 className="animate-spin text-orange-500" size={28} />
+        <Loader2 className="animate-spin text-rose-900" size={28} />
       </div>
     );
   }
@@ -137,7 +137,7 @@ export default function MapDirections({ destination, title }: MapDirectionsProps
         )}
 
         <AdvancedMarker position={destination}>
-          <Pin background="#F97316" glyphColor="#fff" borderColor="#F97316" scale={1.2} />
+          <Pin background="#7B1E32" glyphColor="#fff" borderColor="#7B1E32" scale={1.2} />
         </AdvancedMarker>
 
         {userLocation && (
@@ -155,7 +155,7 @@ export default function MapDirections({ destination, title }: MapDirectionsProps
           <div className="bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg border border-gray-100 flex items-center gap-3 text-sm">
             <span className="font-bold text-gray-900">{routeInfo.duration}</span>
             <span className="w-px h-4 bg-gray-200" />
-            <span className="font-bold text-orange-500">{routeInfo.distance}</span>
+            <span className="font-bold text-rose-900">{routeInfo.distance}</span>
           </div>
         </div>
       )}
@@ -163,7 +163,7 @@ export default function MapDirections({ destination, title }: MapDirectionsProps
       {/* Navigate button — top right corner */}
       <button
         onClick={openInMaps}
-        className="absolute top-6 right-6 z-10 bg-white/90 backdrop-blur-sm hover:bg-white px-4 py-2 rounded-full shadow-lg border border-gray-100 flex items-center gap-2 text-sm font-bold text-gray-900 hover:text-orange-600 transition-colors"
+        className="absolute top-6 right-6 z-10 bg-white/90 backdrop-blur-sm hover:bg-white px-4 py-2 rounded-full shadow-lg border border-gray-100 flex items-center gap-2 text-sm font-bold text-gray-900 hover:text-rose-900 transition-colors"
       >
         <Navigation size={14} />
         Navigate

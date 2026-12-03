@@ -163,37 +163,38 @@ export default function UserDashboard() {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="min-h-screen bg-[#FBFBF9]"
-    >
+    <>
       <Navbar />
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="min-h-screen bg-[#FBFBF9]"
+      >
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-20">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-28 pb-14 lg:pb-20">
         <BackButton className="mb-6" />
         {pageError&&<div role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">{pageError}</div>}
 
         {/* Welcome Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-12 gap-6">
-          <div className="flex items-center gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-orange-100 border-2 border-orange-200 flex items-center justify-center">
-              <UserIcon size={28} className="text-orange-700" />
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-10 sm:mb-12 gap-5 sm:gap-6">
+          <div className="flex items-center gap-4 sm:gap-5 min-w-0 max-w-full">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-rose-100 border-2 border-rose-200 flex items-center justify-center shrink-0">
+              <UserIcon size={26} className="text-rose-900" />
             </div>
-            <div>
-              <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-1">
+            <div className="min-w-0">
+              <h1 className="font-heading text-2xl sm:text-4xl font-semibold tracking-tight mb-1 truncate">
                 {user?.name || 'My Dashboard'}
               </h1>
-              <p className="text-xs font-bold  tracking-widest text-gray-600">
+              <p className="text-xs font-semibold tracking-wide text-gray-600 break-all sm:break-normal">
                 {user?.email || 'Sign in to manage your bookings'} 
-                {user?.memberSince && <span className="ml-3">· Member since {new Date(user.memberSince).getFullYear() || '—'}</span>}
+                {user?.memberSince && <span className="inline-block sm:ml-3">· Member since {new Date(user.memberSince).getFullYear() || '—'}</span>}
               </p>
             </div>
           </div>
           <Link
             to="/search"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-orange-700 hover:bg-orange-600 text-white font-black  tracking-widest text-xs rounded-xl transition-all shadow-lg shadow-orange-100 active:scale-95"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-rose-900 hover:bg-rose-700 text-white font-black  tracking-widest text-xs rounded-xl transition-all shadow-lg shadow-rose-100 active:scale-95"
           >
             <Search size={14} />
             Browse Properties
@@ -206,8 +207,8 @@ export default function UserDashboard() {
             { 
               label: 'Recent active stays', 
               value: bookings.filter(b => b.status === 'active' || b.status === 'confirmed').length.toString(), 
-              icon: <CalendarDays className="text-orange-700" size={22} />,
-              bg: 'bg-orange-50',
+              icon: <CalendarDays className="text-rose-900" size={22} />,
+              bg: 'bg-rose-50',
               href: '/bookings'
             },
             { 
@@ -237,7 +238,7 @@ export default function UserDashboard() {
                 <p className="text-xs font-semibold text-gray-600 mb-1">{stat.label}</p>
                 <p className="text-3xl font-black tracking-tighter">{stat.value}</p>
               </div>
-              <ArrowRight size={16} className="text-gray-300 group-hover:text-orange-700 group-hover:translate-x-1 transition-all" />
+              <ArrowRight size={16} className="text-gray-300 group-hover:text-rose-900 group-hover:translate-x-1 transition-all" />
             </Link>
           ))}
         </div>
@@ -246,12 +247,12 @@ export default function UserDashboard() {
         <div className="mb-8">
           <div className="flex justify-between items-center mb-8">
             <div>
-              <span className="text-orange-700 font-bold  tracking-widest text-xs mb-1 block">Your Rentals</span>
+              <span className="text-rose-900 font-bold  tracking-widest text-xs mb-1 block">Your Rentals</span>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight ">My Bookings</h2>
             </div>
             <Link
               to="/bookings"
-              className="text-xs font-bold  tracking-widest text-orange-700 hover:text-orange-700 border-b border-orange-200 pb-0.5 transition-all"
+              className="text-xs font-bold  tracking-widest text-rose-900 hover:text-rose-900 border-b border-rose-200 pb-0.5 transition-all"
             >
               View All
             </Link>
@@ -259,7 +260,7 @@ export default function UserDashboard() {
 
           {loading ? (
             <div className="py-16 text-center">
-              <Loader2 className="animate-spin text-orange-700 mx-auto mb-3" size={24} />
+              <Loader2 className="animate-spin text-rose-900 mx-auto mb-3" size={24} />
               <p className="text-xs font-bold  tracking-widest text-gray-600">Loading bookings...</p>
             </div>
           ) : bookings.length === 0 ? (
@@ -287,7 +288,7 @@ export default function UserDashboard() {
                   <Link
                     key={booking.id}
                     to={`/listing/${booking.propertyId}`}
-                    className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden hover:shadow-lg hover:border-orange-200 transition-all group flex flex-col sm:flex-row"
+                    className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden hover:shadow-lg hover:border-rose-200 transition-all group flex flex-col sm:flex-row"
                   >
                     <div className="w-full sm:w-[140px] h-[140px] shrink-0 overflow-hidden">
                       <img
@@ -309,7 +310,7 @@ export default function UserDashboard() {
                         </div>
                         {booking.neighborhood && (
                           <p className="text-xs text-gray-600 font-bold  tracking-widest flex items-center gap-1 mb-2">
-                            <MapPin size={10} className="text-orange-700" />
+                            <MapPin size={10} className="text-rose-900" />
                             {booking.neighborhood}
                           </p>
                         )}
@@ -319,7 +320,7 @@ export default function UserDashboard() {
                           <Clock size={10} />
                           {booking.checkIn}
                         </span>
-                        <span className="text-xs font-bold text-orange-700">View →</span>
+                        <span className="text-xs font-bold text-rose-900">View →</span>
                       </div>
                     </div>
                   </Link>
@@ -336,22 +337,22 @@ export default function UserDashboard() {
             <div className="flex items-center gap-4 mb-6">
               {avatarPreview ? (
                 <div className="relative">
-                  <img src={avatarPreview} alt="avatar" className="w-16 h-16 rounded-2xl object-cover border-2 border-orange-200" />
+                  <img src={avatarPreview} alt="avatar" className="w-16 h-16 rounded-2xl object-cover border-2 border-rose-200" />
                   <button
                     aria-label="Choose profile photo" onClick={() => photoInputRef.current?.click()}
-                    className="absolute -bottom-1 -right-1 w-10 h-10 bg-orange-700 rounded-full flex items-center justify-center text-white shadow-lg"
+                    className="absolute -bottom-1 -right-1 w-10 h-10 bg-rose-900 rounded-full flex items-center justify-center text-white shadow-lg"
                   >
                     <Camera size={12} />
                   </button>
                 </div>
               ) : (
                 <div className="relative">
-                  <div className="w-16 h-16 rounded-2xl bg-orange-100 border-2 border-orange-200 flex items-center justify-center">
-                    <UserIcon size={28} className="text-orange-700" />
+                  <div className="w-16 h-16 rounded-2xl bg-rose-100 border-2 border-rose-200 flex items-center justify-center">
+                    <UserIcon size={28} className="text-rose-900" />
                   </div>
                   <button
                     aria-label="Choose profile photo" onClick={() => photoInputRef.current?.click()}
-                    className="absolute -bottom-1 -right-1 w-10 h-10 bg-orange-700 rounded-full flex items-center justify-center text-white shadow-lg"
+                    className="absolute -bottom-1 -right-1 w-10 h-10 bg-rose-900 rounded-full flex items-center justify-center text-white shadow-lg"
                   >
                     <Camera size={12} />
                   </button>
@@ -376,7 +377,7 @@ export default function UserDashboard() {
             <button
               aria-label="Choose profile photo" onClick={() => photoInputRef.current?.click()}
               disabled={uploadingPhoto}
-              className="w-full h-12 mb-6 rounded-xl border-2 border-dashed border-gray-200 hover:border-orange-400 flex items-center justify-center gap-2 text-sm font-bold text-gray-500 hover:text-orange-700 transition-colors disabled:opacity-50"
+              className="w-full h-12 mb-6 rounded-xl border-2 border-dashed border-gray-200 hover:border-rose-700 flex items-center justify-center gap-2 text-sm font-bold text-gray-500 hover:text-rose-900 transition-colors disabled:opacity-50"
             >
               {uploadingPhoto ? (
                 <Loader2 size={16} className="animate-spin" />
@@ -391,30 +392,30 @@ export default function UserDashboard() {
                 <label className="text-xs font-black  tracking-widest text-gray-500">Full Name</label>
                 <input aria-label="Full name" autoComplete="name" value={profileForm.full_name} onChange={e => setProfileForm({ ...profileForm, full_name: e.target.value })}
                   placeholder="Your name"
-                  className="w-full h-11 px-4 rounded-xl border border-gray-200 text-sm font-medium focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all" />
+                  className="w-full h-11 px-4 rounded-xl border border-gray-200 text-base sm:text-sm font-medium focus:outline-none focus:border-rose-900 focus:ring-1 focus:ring-rose-900 transition-all" />
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-black  tracking-widest text-gray-500">Phone Number</label>
                 <input aria-label="Phone number" type="tel" autoComplete="tel" value={profileForm.phone} onChange={e => setProfileForm({ ...profileForm, phone: e.target.value })}
                   placeholder="+234 ..."
-                  className="w-full h-11 px-4 rounded-xl border border-gray-200 text-sm font-medium focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all" />
+                  className="w-full h-11 px-4 rounded-xl border border-gray-200 text-base sm:text-sm font-medium focus:outline-none focus:border-rose-900 focus:ring-1 focus:ring-rose-900 transition-all" />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <label className="text-xs font-black  tracking-widest text-gray-500">Avatar URL</label>
                 <input aria-label="Avatar URL" type="url" value={profileForm.avatar_url} onChange={e => { setProfileForm({ ...profileForm, avatar_url: e.target.value }); setAvatarPreview(e.target.value); }}
                   placeholder="https://... (image link)"
-                  className="w-full h-11 px-4 rounded-xl border border-gray-200 text-sm font-medium focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all" />
+                  className="w-full h-11 px-4 rounded-xl border border-gray-200 text-base sm:text-sm font-medium focus:outline-none focus:border-rose-900 focus:ring-1 focus:ring-rose-900 transition-all" />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <label className="text-xs font-black  tracking-widest text-gray-500">Email (read-only)</label>
                 <input aria-label="Email" value={user?.email || ''} readOnly
-                  className="w-full h-11 px-4 rounded-xl border border-gray-100 bg-gray-50 text-sm font-medium text-gray-600" />
+                  className="w-full h-11 px-4 rounded-xl border border-gray-100 bg-gray-50 text-base sm:text-sm font-medium text-gray-600" />
               </div>
             </div>
 
             <div className="flex items-center gap-3 mt-6">
               <button onClick={saveProfile} disabled={savingProfile}
-                className="h-11 px-6 bg-[#0c0d12] hover:bg-orange-700 text-white font-black text-[11px]  tracking-wider rounded-xl transition-all flex items-center gap-2 shadow-lg active:scale-[0.97] cursor-pointer disabled:opacity-50">
+                className="h-11 px-6 bg-[#0c0d12] hover:bg-rose-900 text-white font-black text-[11px]  tracking-wider rounded-xl transition-all flex items-center gap-2 shadow-lg active:scale-[0.97] cursor-pointer disabled:opacity-50">
                 {savingProfile ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                 {savingProfile ? 'Saving...' : 'Save Changes'}
               </button>
@@ -440,12 +441,12 @@ export default function UserDashboard() {
               <Link
                 key={i}
                 to={link.href}
-                className="p-5 bg-white rounded-2xl border border-gray-100 hover:border-orange-500 hover:shadow-md transition-all group text-left"
+                className="p-5 bg-white rounded-2xl border border-gray-100 hover:border-rose-900 hover:shadow-md transition-all group text-left"
               >
-                <div className="w-10 h-10 rounded-xl bg-gray-50 group-hover:bg-orange-50 flex items-center justify-center mb-3 transition-colors">
-                  <link.icon size={18} className="text-gray-600 group-hover:text-orange-700 transition-colors" />
+                <div className="w-10 h-10 rounded-xl bg-gray-50 group-hover:bg-rose-50 flex items-center justify-center mb-3 transition-colors">
+                  <link.icon size={18} className="text-gray-600 group-hover:text-rose-900 transition-colors" />
                 </div>
-                <p className="text-xs font-bold  tracking-widest text-gray-700 group-hover:text-orange-700 transition-colors">
+                <p className="text-xs font-bold  tracking-widest text-gray-700 group-hover:text-rose-900 transition-colors">
                   {link.label}
                 </p>
               </Link>
@@ -456,5 +457,6 @@ export default function UserDashboard() {
 
       <Footer />
     </motion.div>
+    </>
   );
 }

@@ -24,14 +24,14 @@ export default function AdminLeads() {
 
   useEffect(() => { load(); }, []);
 
-  if (loading) return <div className="flex items-center justify-center min-h-[60vh]"><Loader2 className="animate-spin text-orange-500" size={36} /></div>;
+  if (loading) return <div className="flex items-center justify-center min-h-[60vh]"><Loader2 className="animate-spin text-rose-900" size={36} /></div>;
 
   return (
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
       {/* Header */}
       <motion.div variants={item} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-500">Lead Capture</span>
+          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-rose-900">Lead Capture</span>
           <h1 className="text-2xl font-black text-[#0c0d12] tracking-tight mt-1">Leads</h1>
           <p className="text-sm text-gray-500 font-medium mt-0.5">{leads.length} captured via AI concierge</p>
         </div>
@@ -74,11 +74,11 @@ export default function AdminLeads() {
         <motion.div variants={container} className="space-y-3">
           {leads.map((lead: any) => (
             <motion.div key={lead.id} variants={item}
-              className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:shadow-md hover:border-orange-200/50 transition-all">
+              className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:shadow-md hover:border-rose-200/50 transition-all">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
-                    <User size={17} className="text-orange-500" />
+                  <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center shrink-0">
+                    <User size={17} className="text-rose-900" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-[#0c0d12] truncate">{lead.name || 'Anonymous'}</p>
@@ -94,7 +94,7 @@ export default function AdminLeads() {
               </div>
               {lead.message && (
                 <p className="mt-3 text-xs text-gray-600 font-medium bg-gray-50 rounded-xl p-3 flex items-start gap-2">
-                  <MessageSquare size={12} className="text-orange-400 shrink-0 mt-0.5" /> {lead.message}
+                  <MessageSquare size={12} className="text-rose-700 shrink-0 mt-0.5" /> {lead.message}
                 </p>
               )}
               <div className="mt-2.5 flex items-center justify-between">
@@ -103,7 +103,7 @@ export default function AdminLeads() {
                 </span>
                 {lead.property_ids?.length > 0 && (
                   <Link to={`/listing/${lead.property_ids[0]}`}
-                    className="text-[10px] font-black uppercase tracking-wider text-orange-500 hover:text-orange-700">
+                    className="text-[10px] font-black uppercase tracking-wider text-rose-900 hover:text-rose-700">
                     View property →
                   </Link>
                 )}

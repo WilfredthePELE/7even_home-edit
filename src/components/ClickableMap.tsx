@@ -55,13 +55,13 @@ export default function ClickableMap({
 
         {/* Click instruction overlay */}
         <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-sm border border-gray-200 pointer-events-none">
-          <span className="text-xs font-bold text-orange-600">Enter coordinates below</span>
+          <span className="text-xs font-bold text-rose-900">Enter coordinates below</span>
         </div>
 
         {/* Selected marker */}
         {selected && (
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full pointer-events-none z-10">
-            <MapPin size={36} className="text-orange-500 drop-shadow-lg" fill="#F97316" />
+            <MapPin size={36} className="text-rose-900 drop-shadow-lg" fill="#7B1E32" />
           </div>
         )}
       </div>
@@ -78,7 +78,7 @@ export default function ClickableMap({
               setManualLat(e.target.value);
               setSelected({ lat: Number(e.target.value), lng: Number(manualLng) });
             }}
-            className="w-full h-10 px-3 rounded-lg border border-gray-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 mt-1"
+            className="w-full h-10 px-3 rounded-lg border border-gray-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-900/20 focus:border-rose-900 mt-1"
           />
         </div>
         <div>
@@ -91,7 +91,7 @@ export default function ClickableMap({
               setManualLng(e.target.value);
               setSelected({ lat: Number(manualLat), lng: Number(e.target.value) });
             }}
-            className="w-full h-10 px-3 rounded-lg border border-gray-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 mt-1"
+            className="w-full h-10 px-3 rounded-lg border border-gray-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-900/20 focus:border-rose-900 mt-1"
           />
         </div>
       </div>
@@ -100,25 +100,25 @@ export default function ClickableMap({
       <div className="flex flex-wrap gap-2">
         <button
           onClick={() => { setManualLat('4.8156'); setManualLng('7.0498'); setSelected({ lat: 4.8156, lng: 7.0498 }); }}
-          className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium hover:bg-orange-50 hover:border-orange-300"
+          className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium hover:bg-rose-50 hover:border-rose-300"
         >
           Old GRA
         </button>
         <button
           onClick={() => { setManualLat('4.8200'); setManualLng('7.0600'); setSelected({ lat: 4.8200, lng: 7.0600 }); }}
-          className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium hover:bg-orange-50 hover:border-orange-300"
+          className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium hover:bg-rose-50 hover:border-rose-300"
         >
           GRA Phase 2
         </button>
         <button
           onClick={() => { setManualLat('4.8500'); setManualLng('7.0200'); setSelected({ lat: 4.8500, lng: 7.0200 }); }}
-          className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium hover:bg-orange-50 hover:border-orange-300"
+          className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium hover:bg-rose-50 hover:border-rose-300"
         >
           Trans Amadi
         </button>
         <button
           onClick={() => { setManualLat('4.8300'); setManualLng('7.0400'); setSelected({ lat: 4.8300, lng: 7.0400 }); }}
-          className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium hover:bg-orange-50 hover:border-orange-300"
+          className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium hover:bg-rose-50 hover:border-rose-300"
         >
           Woji
         </button>
@@ -127,7 +127,7 @@ export default function ClickableMap({
       {/* Confirm button */}
       <button
         onClick={handleConfirm}
-        className="w-full h-10 bg-orange-500 hover:bg-orange-600 text-white rounded-lg font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-all"
+        className="w-full h-10 bg-rose-900 hover:bg-rose-700 text-white rounded-lg font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-all"
       >
         <Check size={14} />
         Set This Location

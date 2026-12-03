@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useMemo, useState } from 'react';
-import { ArrowRight, X, Mail, ShieldCheck, Building2, Sparkles, ChevronRight } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, ArrowUpRight, X, Mail, ShieldCheck, CheckCircle2, ChevronRight } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import PropertyCard from '@/components/PropertyCard';
@@ -15,22 +15,14 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { InstagramIcon, XIcon, LinkedInIcon, YouTubeIcon } from '@/components/icons/SocialIcons';
+import { api } from '@/services/api';
+import { CORE_SOCIAL_CHANNELS, resolveSocialUrl } from '@/lib/social';
 
 const HOSTING_SHOWCASE_IMAGES = [
   { src: '/images/ph-penthouse-living.jpg', alt: 'Sunlit penthouse living room in Old GRA' },
   { src: '/images/ph-waterfront-villa.jpg', alt: 'Waterfront villa with pool on Peter Odili Road' },
   { src: '/images/ph-duplex-exterior.jpg', alt: 'Modern gated duplex residence at dusk' },
   { src: '/images/ph-courtyard-terrace.jpg', alt: 'Private residential terrace courtyard' },
-];
-
-const GALLERY_IMAGES = [
-  { src: '/images/ph-penthouse-living.jpg', alt: 'Old GRA Penthouse Lounge' },
-  { src: '/images/ph-executive-apartment.jpg', alt: 'GRA Phase 2 Executive Suite' },
-  { src: '/images/ph-waterfront-villa.jpg', alt: 'Peter Odili Waterfront Villa' },
-  { src: '/images/ph-modern-loft.jpg', alt: 'D-Line Metropolitan Loft' },
-  { src: '/images/ph-duplex-exterior.jpg', alt: 'Ada George Duplex Exterior' },
-  { src: '/images/ph-courtyard-terrace.jpg', alt: 'Woji Garden Courtyard' },
 ];
 
 export default function Home() {
@@ -45,7 +37,40 @@ export default function Home() {
 
   const [isJourneyOpen, setIsJourneyOpen] = useState(false);
   const [journeyEmail, setJourneyEmail] = useState('');
+  const [isJourneySubmitting, setIsJourneySubmitting] = useState(false);
+  const [journeyError, setJourneyError] = useState<string | null>(null);
   const [isJourneySubscribed, setIsJourneySubscribed] = useState(false);
+  const [publicSettings, setPublicSettings] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    api.getPublicSettings().then((d) => setPublicSettings(d.settings || {})).catch(() => {});
+  }, []);
+
+  const handleJourneySubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const email = journeyEmail.trim();
+    if (!email || isJourneySubmitting) return;
+    setIsJourneySubmitting(true);
+    setJourneyError(null);
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Community Subscriber',
+          email,
+          source: 'stay-in-the-loop',
+          message: 'Subscribed for new Port Harcourt apartments, tours, and seasonal openings.',
+        }),
+      });
+      if (!res.ok) throw new Error('Failed to subscribe');
+      setIsJourneySubscribed(true);
+    } catch {
+      setJourneyError('Could not save your email right now. Please try again.');
+    } finally {
+      setIsJourneySubmitting(false);
+    }
+  };
 
   const [isHostingOpen, setIsHostingOpen] = useState(false);
   const [hostingForm, setHostingForm] = useState({
@@ -123,51 +148,16 @@ export default function Home() {
         </div>
       )}
 
-      {/* Discovery Header + Integrated Search + Compact Editorial Showcase */}
-      <section className="pt-24 sm:pt-28 pb-6 bg-[#FDFDFC]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      {/* Discovery Header + Integrated Search */}
+      <section className="pt-[68px] sm:pt-[80px] pb-2 sm:pb-3.5 bg-[#FDFDFC]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 className="sr-only">7even Homes — Curated Shortlets and Residential Stays</h1>
           <SearchBar />
-
-          <div className="relative rounded-2xl overflow-hidden border border-gray-200 bg-[#2C3E50] min-h-[240px] sm:min-h-[300px] flex items-end">
-            <img
-              src="/images/hero-bg.jpg"
-              alt="7even Homes residences in Port Harcourt"
-              referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover object-[50%_40%]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/15" />
-
-            <div className="relative z-10 w-full p-6 sm:p-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
-              <div className="max-w-xl text-white">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-300 mb-2">
-                  Port Harcourt · Verified Stays
-                </p>
-                <h1 className="font-heading text-2xl sm:text-4xl font-semibold tracking-tight leading-tight text-white">
-                  Thoughtful homes for shortlets and long-term living.
-                </h1>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <Link
-                  to="/search?type=short-term"
-                  className="inline-flex items-center justify-center h-11 px-6 rounded-xl bg-[#b94700] hover:bg-[#9e3c00] text-white text-xs font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0"
-                >
-                  Explore Shortlets
-                </Link>
-                <Link
-                  to="/search?type=long-term"
-                  className="inline-flex items-center justify-center h-11 px-6 rounded-xl bg-white/95 hover:bg-white text-[#0A0A0A] text-xs font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0"
-                >
-                  Long-term Leases
-                </Link>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
       {/* Airbnb-style Horizontal Category Filter Strip */}
-      <div className="sticky top-16 sm:top-[72px] z-30">
+      <div className="sticky top-14 sm:top-[72px] z-30">
         <CategoryFilter
           activeId={activeCategory.id}
           onSelect={(cat) => setActiveCategory(cat)}
@@ -175,7 +165,16 @@ export default function Home() {
       </div>
 
       {/* Main Discovery Shelves / Filtered Grid */}
-      <main id="portfolio" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-14">
+      <main id="portfolio" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 animate-page-enter">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeCategory.id}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-10 sm:space-y-14"
+          >
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[1, 2, 3, 4].map((n) => (
@@ -192,13 +191,13 @@ export default function Home() {
               No homes match "{activeCategory.label}" right now.
             </p>
             <p className="text-sm text-gray-500 mt-1">
-              Reset the category filter or explore all verified listings across Port Harcourt.
+              Reset the category filter or explore all available listings.
             </p>
             <div className="mt-5 flex justify-center gap-3">
               <button
                 type="button"
                 onClick={() => setActiveCategory(HOME_CATEGORIES[0])}
-                className="h-10 px-5 rounded-xl bg-[#b94700] hover:bg-[#9e3c00] text-white text-xs font-semibold cursor-pointer"
+                className="h-11 px-5 rounded-xl bg-[#7B1E32] hover:bg-[#9B2C44] active:scale-[0.97] text-white text-xs font-semibold cursor-pointer transition-all duration-150"
               >
                 Show All Homes
               </button>
@@ -214,7 +213,7 @@ export default function Home() {
           <section aria-label={`${activeCategory.label} listings`}>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
               <div>
-                <h2 className="font-heading text-xl sm:text-2xl font-semibold text-[#0A0A0A]">
+                <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-[#0A0A0A]">
                   {activeCategory.label} in Port Harcourt
                 </h2>
                 <p className="text-sm text-gray-600 mt-1">
@@ -231,7 +230,7 @@ export default function Home() {
                 </button>
                 <Link
                   to="/search"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#b94700] hover:underline whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#7B1E32] hover:underline whitespace-nowrap shrink-0"
                 >
                   Open filters &amp; map <ChevronRight size={14} />
                 </Link>
@@ -250,7 +249,7 @@ export default function Home() {
             <section aria-label="Popular homes in Port Harcourt">
               <div className="flex items-end justify-between gap-4 mb-6">
                 <div>
-                  <h2 className="font-heading text-xl sm:text-2xl font-semibold text-[#0A0A0A]">
+                  <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-[#0A0A0A]">
                     Popular homes in Port Harcourt
                   </h2>
                   <p className="text-sm text-gray-600 mt-0.5">
@@ -259,7 +258,7 @@ export default function Home() {
                 </div>
                 <Link
                   to="/search"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#b94700] hover:underline whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#7B1E32] hover:underline whitespace-nowrap shrink-0"
                 >
                   See all <ChevronRight size={14} />
                 </Link>
@@ -277,7 +276,7 @@ export default function Home() {
               <section aria-label="Homes in Old GRA and GRA Phase 2">
                 <div className="flex items-end justify-between gap-4 mb-6">
                   <div>
-                    <h2 className="font-heading text-xl sm:text-2xl font-semibold text-[#0A0A0A]">
+                    <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-[#0A0A0A]">
                       Stay in Old GRA &amp; GRA Phase 2
                     </h2>
                     <p className="text-sm text-gray-600 mt-0.5">
@@ -286,7 +285,7 @@ export default function Home() {
                   </div>
                   <Link
                     to="/search?q=GRA"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#b94700] hover:underline whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#7B1E32] hover:underline whitespace-nowrap shrink-0"
                   >
                     Explore GRA <ChevronRight size={14} />
                   </Link>
@@ -305,7 +304,7 @@ export default function Home() {
               <section aria-label="Villas and spacious family homes">
                 <div className="flex items-end justify-between gap-4 mb-6">
                   <div>
-                    <h2 className="font-heading text-xl sm:text-2xl font-semibold text-[#0A0A0A]">
+                    <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-[#0A0A0A]">
                       Villas &amp; spacious homes
                     </h2>
                     <p className="text-sm text-gray-600 mt-0.5">
@@ -314,7 +313,7 @@ export default function Home() {
                   </div>
                   <Link
                     to="/search"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#b94700] hover:underline whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#7B1E32] hover:underline whitespace-nowrap shrink-0"
                   >
                     Browse all <ChevronRight size={14} />
                   </Link>
@@ -329,20 +328,22 @@ export default function Home() {
             )}
           </>
         )}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
-      {/* Preserved Brand Section: Hosting Network (7even Signature Orange & Slate) */}
-      <section className="bg-[#b94700] py-20 sm:py-24 text-white">
+      {/* Hosting Network Section */}
+      <section className="bg-gradient-to-br from-[#7B1E32] to-[#9B2C44] py-14 sm:py-24 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
             <div className="space-y-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-100">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-100">
                 7even Hosting Network
               </p>
-              <h2 className="font-heading text-3xl sm:text-5xl font-semibold leading-tight text-white">
+              <h2 className="font-heading text-3xl sm:text-5xl font-bold tracking-tight leading-[1.12] text-white">
                 Earn with your rental property today.
               </h2>
-              <p className="text-orange-50/90 text-base leading-relaxed max-w-md">
+              <p className="text-rose-50/90 text-base leading-relaxed max-w-md">
                 We take care of guest screening, housekeeping, and preventive maintenance so you can earn reliably from your Port Harcourt home.
               </p>
 
@@ -350,7 +351,7 @@ export default function Home() {
                 <Button
                   type="button"
                   onClick={() => setIsHostingOpen(true)}
-                  className="h-12 px-7 rounded-xl bg-white text-[#b94700] hover:bg-orange-50 font-semibold text-sm transition-colors cursor-pointer"
+                  className="h-12 px-7 rounded-xl bg-white text-[#7B1E32] hover:bg-rose-50 font-semibold text-sm transition-colors cursor-pointer"
                 >
                   Join our Hosting Network
                 </Button>
@@ -385,41 +386,45 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Community Showcase (@7EVENHOMES) */}
-      <section className="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      {/* Community Bar (@7EVENHOMES) directly above Footer */}
+      <section className="py-12 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#b94700] mb-1.5">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7B1E32] mb-1.5">
               @7EVENHOMES
             </p>
-            <h2 className="font-heading text-2xl sm:text-3xl font-semibold text-[#0A0A0A]">
+            <h2 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-[#0A0A0A]">
               Inside our newest Port Harcourt residences.
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={() => setIsJourneyOpen(true)}
-            className="inline-flex items-center gap-2 h-10 px-5 rounded-full border border-[#0A0A0A] bg-white hover:bg-[#0A0A0A] hover:text-white text-xs font-semibold text-[#0A0A0A] transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
-          >
-            Follow our Journey
-            <ArrowRight size={14} />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {GALLERY_IMAGES.map((img) => (
-            <div
-              key={img.src}
-              className="aspect-[4/3] overflow-hidden rounded-2xl border border-gray-200 bg-[#F8F7F4]"
-            >
-              <img
-                src={img.src}
-                alt={img.alt}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-              />
+          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+            <div className="flex items-center gap-2">
+              {CORE_SOCIAL_CHANNELS.map((chan) => (
+                <a
+                  key={chan.key}
+                  href={resolveSocialUrl(publicSettings[chan.key], chan.defaultUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Follow 7even Homes on ${chan.name}`}
+                  title={chan.name}
+                  className={cn(
+                    "w-10 h-10 rounded-full border-[1.5px] border-[#7B1E32]/75 bg-white flex items-center justify-center text-[#7B1E32] hover:text-white hover:-translate-y-0.5 active:scale-95 transition-all duration-150",
+                    chan.hoverFooterClass
+                  )}
+                >
+                  <chan.Icon size={16} />
+                </a>
+              ))}
             </div>
-          ))}
+            <button
+              type="button"
+              onClick={() => setIsJourneyOpen(true)}
+              className="inline-flex items-center gap-2 h-10 px-5 rounded-full border border-[#0A0A0A] bg-white hover:bg-[#0A0A0A] hover:text-white active:scale-95 text-xs font-semibold text-[#0A0A0A] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Follow our Journey
+              <ArrowRight size={14} />
+            </button>
+          </div>
         </div>
       </section>
 
@@ -430,7 +435,7 @@ export default function Home() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4 overflow-y-auto"
+            className="fixed inset-0 bg-black/65 backdrop-blur-sm z-[100] flex items-start sm:items-center justify-center p-4 overflow-y-auto"
           >
             <div className="absolute inset-0" onClick={() => setIsJourneyOpen(false)} />
 
@@ -438,76 +443,83 @@ export default function Home() {
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="bg-[#FDFDFC] border border-gray-200 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative text-[#0A0A0A] z-10 my-8"
+              className="bg-white border border-gray-200 rounded-3xl p-5 sm:p-8 max-w-lg w-full shadow-2xl relative text-[#0A0A0A] z-10 my-auto"
             >
               <button
                 type="button"
                 aria-label="Close modal"
                 onClick={() => setIsJourneyOpen(false)}
-                className="absolute top-5 right-5 w-9 h-9 rounded-full bg-white border border-gray-200 hover:bg-gray-100 flex items-center justify-center text-gray-600 cursor-pointer"
+                className="absolute top-5 right-5 w-10 h-10 rounded-full bg-[#F8F7F4] border border-gray-200 hover:bg-gray-100 active:scale-95 flex items-center justify-center text-gray-600 cursor-pointer transition-all"
               >
                 <X size={16} />
               </button>
 
               <div className="space-y-6">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#b94700] mb-1">
+                <div className="pr-10">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7B1E32] mb-1.5">
                     7even Homes
                   </p>
-                  <h3 className="font-heading text-2xl font-semibold text-[#0A0A0A]">
-                    Stay in the Loop
+                  <h3 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-[#0A0A0A]">
+                    Follow us on our social media
                   </h3>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Follow our channels for new Port Harcourt apartments, 360° tours, and seasonal openings.
-                  </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {[
-                    { name: 'Instagram', user: '@7evenhomes', icon: InstagramIcon },
-                    { name: 'YouTube', user: 'Property Tours', icon: YouTubeIcon },
-                    { name: 'X (Twitter)', user: '@7even_homes', icon: XIcon },
-                    { name: 'LinkedIn', user: '7even Homes', icon: LinkedInIcon },
-                  ].map((chan) => (
+                  {CORE_SOCIAL_CHANNELS.map((chan) => (
                     <a
-                      key={chan.name}
-                      href="https://instagram.com"
+                      key={chan.key}
+                      href={resolveSocialUrl(publicSettings[chan.key], chan.defaultUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-3.5 rounded-2xl bg-white border border-gray-200 hover:border-[#b94700] flex items-center gap-3 transition-colors"
+                      className="group p-3.5 rounded-2xl bg-[#FDFDFC] border border-gray-200 hover:border-[#7B1E32]/45 hover:bg-white hover:shadow-sm active:scale-[0.98] flex items-center justify-between gap-3 transition-all duration-150 sm:last:col-span-2"
                     >
-                      <div className="p-2 rounded-xl bg-[#F8F7F4] text-[#0A0A0A]">
-                        <chan.icon size={16} />
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className={cn(
+                          "w-10 h-10 rounded-xl bg-[#F4F1EE] text-[#0A0A0A] flex items-center justify-center shrink-0 transition-colors duration-150",
+                          chan.hoverBadgeClass
+                        )}>
+                          <chan.Icon size={17} />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="text-xs font-bold block text-[#0A0A0A] truncate">
+                            {chan.name}
+                          </span>
+                          <span className="text-xs text-gray-500 block truncate">
+                            {chan.handle}
+                          </span>
+                        </div>
                       </div>
-                      <div>
-                        <span className="text-xs font-semibold block text-[#0A0A0A]">{chan.name}</span>
-                        <span className="text-xs text-gray-500">{chan.user}</span>
-                      </div>
+                      <ArrowUpRight
+                        size={15}
+                        className="text-gray-400 group-hover:text-[#7B1E32] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                      />
                     </a>
                   ))}
                 </div>
 
-                <div className="p-5 bg-white border border-gray-200 rounded-2xl">
+                <div className="p-5 bg-[#F8F7F4] border border-gray-200/90 rounded-2xl">
                   {isJourneySubscribed ? (
-                    <div className="text-center py-2 space-y-1">
-                      <p className="text-sm font-semibold text-[#0A0A0A]">Subscribed</p>
+                    <div className="text-center py-2 space-y-1.5">
+                      <div className="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+                        <CheckCircle2 size={18} />
+                      </div>
+                      <p className="text-sm font-semibold text-[#0A0A0A]">You&apos;re subscribed</p>
                       <p className="text-xs text-gray-600">
-                        We'll send new listings in Port Harcourt to <span className="font-semibold">{journeyEmail}</span>.
+                        We&apos;ll send new Port Harcourt listings to <span className="font-semibold text-[#0A0A0A]">{journeyEmail}</span>.
                       </p>
                     </div>
                   ) : (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (journeyEmail.trim()) setIsJourneySubscribed(true);
-                      }}
-                      className="space-y-3"
-                    >
+                    <form onSubmit={handleJourneySubscribe} className="space-y-3">
                       <label htmlFor="journey-email" className="text-xs font-semibold text-[#0A0A0A] flex items-center gap-2">
-                        <Mail size={14} className="text-[#b94700]" />
+                        <Mail size={14} className="text-[#7B1E32]" />
                         Get updates by email
                       </label>
-                      <div className="flex gap-2">
+                      {journeyError && (
+                        <p role="alert" className="text-xs font-medium text-red-600">
+                          {journeyError}
+                        </p>
+                      )}
+                      <div className="flex flex-col sm:flex-row gap-2">
                         <input
                           id="journey-email"
                           type="email"
@@ -515,13 +527,14 @@ export default function Home() {
                           placeholder="you@email.com"
                           value={journeyEmail}
                           onChange={(e) => setJourneyEmail(e.target.value)}
-                          className="flex-1 bg-[#FDFDFC] text-sm px-3.5 h-10 rounded-xl border border-gray-200 focus:outline-none focus:border-[#b94700]"
+                          className="w-full sm:flex-1 bg-white text-base sm:text-sm px-3.5 h-11 rounded-xl border border-gray-200 focus:outline-none focus:border-[#7B1E32]"
                         />
                         <button
                           type="submit"
-                          className="h-10 px-4 rounded-xl bg-[#b94700] hover:bg-[#9e3c00] text-white text-xs font-semibold cursor-pointer"
+                          disabled={isJourneySubmitting}
+                          className="h-11 px-5 rounded-xl bg-[#7B1E32] hover:bg-[#9B2C44] active:scale-[0.98] text-white text-xs font-semibold cursor-pointer disabled:opacity-60 transition-all whitespace-nowrap shrink-0"
                         >
-                          Subscribe
+                          {isJourneySubmitting ? 'Saving...' : 'Subscribe'}
                         </button>
                       </div>
                     </form>
@@ -540,7 +553,7 @@ export default function Home() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[110] flex items-center justify-center p-4 overflow-y-auto"
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[110] flex items-start sm:items-center justify-center p-4 overflow-y-auto"
           >
             <div className="absolute inset-0" onClick={() => { if (!isHostingSubmitting) setIsHostingOpen(false); }} />
 
@@ -548,7 +561,7 @@ export default function Home() {
               initial={{ opacity: 0, scale: 0.96, y: 14 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 14 }}
-              className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative text-[#0A0A0A] z-10 my-8"
+              className="bg-white border border-gray-200 rounded-3xl p-5 sm:p-8 max-w-lg w-full shadow-2xl relative text-[#0A0A0A] z-10 my-auto"
             >
               <button
                 type="button"
@@ -578,7 +591,7 @@ export default function Home() {
                       setIsHostingOpen(false);
                       setHostingSuccess(false);
                     }}
-                    className="bg-[#b94700] hover:bg-[#9e3c00] text-white rounded-xl px-6 h-11 text-xs font-semibold"
+                    className="bg-[#7B1E32] hover:bg-[#9B2C44] text-white rounded-xl px-6 h-11 text-xs font-semibold"
                   >
                     Done
                   </Button>
@@ -586,7 +599,7 @@ export default function Home() {
               ) : (
                 <div className="space-y-5">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#b94700] mb-1">
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7B1E32] mb-1">
                       List your property
                     </p>
                     <h3 className="font-heading text-2xl font-semibold text-[#0A0A0A]">
@@ -614,7 +627,7 @@ export default function Home() {
                           placeholder="Adaeze Okafor"
                           value={hostingForm.fullName}
                           onChange={(e) => setHostingForm({ ...hostingForm, fullName: e.target.value })}
-                          className="w-full h-11 bg-[#FDFDFC] text-sm px-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#b94700]"
+                          className="w-full h-11 bg-[#FDFDFC] text-base sm:text-sm px-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#7B1E32]"
                         />
                       </div>
 
@@ -627,7 +640,7 @@ export default function Home() {
                           placeholder="+234 800 000 0000"
                           value={hostingForm.phone}
                           onChange={(e) => setHostingForm({ ...hostingForm, phone: e.target.value })}
-                          className="w-full h-11 bg-[#FDFDFC] text-sm px-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#b94700]"
+                          className="w-full h-11 bg-[#FDFDFC] text-base sm:text-sm px-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#7B1E32]"
                         />
                       </div>
                     </div>
@@ -641,7 +654,7 @@ export default function Home() {
                         placeholder="owner@domain.com"
                         value={hostingForm.email}
                         onChange={(e) => setHostingForm({ ...hostingForm, email: e.target.value })}
-                        className="w-full h-11 bg-[#FDFDFC] text-sm px-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#b94700]"
+                        className="w-full h-11 bg-[#FDFDFC] text-base sm:text-sm px-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#7B1E32]"
                       />
                     </div>
 
@@ -652,7 +665,7 @@ export default function Home() {
                           id="host-type"
                           value={hostingForm.propertyType}
                           onChange={(e) => setHostingForm({ ...hostingForm, propertyType: e.target.value })}
-                          className="w-full h-11 bg-[#FDFDFC] text-sm px-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#b94700]"
+                          className="w-full h-11 bg-[#FDFDFC] text-base sm:text-sm px-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#7B1E32]"
                         >
                           <option value="Apartment">Apartment</option>
                           <option value="Penthouse">Penthouse</option>
@@ -668,7 +681,7 @@ export default function Home() {
                           id="host-lease"
                           value={hostingForm.leaseType}
                           onChange={(e) => setHostingForm({ ...hostingForm, leaseType: e.target.value })}
-                          className="w-full h-11 bg-[#FDFDFC] text-sm px-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#b94700]"
+                          className="w-full h-11 bg-[#FDFDFC] text-base sm:text-sm px-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#7B1E32]"
                         >
                           <option value="Shortlet">Shortlet (Daily / Monthly)</option>
                           <option value="Long-term">Long-term (Yearly)</option>
@@ -686,7 +699,7 @@ export default function Home() {
                         placeholder="e.g. Old GRA, GRA Phase 2, Woji"
                         value={hostingForm.propertyAddress}
                         onChange={(e) => setHostingForm({ ...hostingForm, propertyAddress: e.target.value })}
-                        className="w-full h-11 bg-[#FDFDFC] text-sm px-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#b94700]"
+                        className="w-full h-11 bg-[#FDFDFC] text-base sm:text-sm px-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#7B1E32]"
                       />
                     </div>
 
@@ -698,7 +711,7 @@ export default function Home() {
                         placeholder="Bedrooms, generator/power setup, security, furnishing..."
                         value={hostingForm.message}
                         onChange={(e) => setHostingForm({ ...hostingForm, message: e.target.value })}
-                        className="w-full bg-[#FDFDFC] text-sm p-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#b94700] resize-none"
+                        className="w-full bg-[#FDFDFC] text-base sm:text-sm p-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#7B1E32] resize-none"
                       />
                     </div>
 
@@ -714,7 +727,7 @@ export default function Home() {
                       <button
                         type="submit"
                         disabled={isHostingSubmitting}
-                        className="flex-1 h-11 rounded-xl bg-[#b94700] hover:bg-[#9e3c00] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
+                        className="flex-1 h-11 rounded-xl bg-[#7B1E32] hover:bg-[#9B2C44] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
                       >
                         {isHostingSubmitting ? 'Sending...' : 'Submit Application'}
                       </button>

@@ -13,7 +13,7 @@ globalThis.fetch=async(input,options={})=>{
  if(url.includes('/auth/v1/user'))return new Response('{}',{status:401});
  const u=new URL(url),table=u.pathname.split('/').at(-1);
  if(options.method && options.method!=='GET')writes.push({table,options});
- const data=table==='users'?[{id:guest,email:'guest@example.test',role}]:table==='bookings'?[{id:'booking-1',user_id:other,property_id:'property-1',payment_status:'unpaid',status:'pending',total_amount:180000}]:table==='properties'?[{id:'property-1',created_by:other,status:'approved'}]:table==='scenes'?[{id:'scene-1',property_id:'property-1'}]:[];
+ const data=table==='users'?[{id:guest,email:'guest@example.test',role}]:table==='bookings'?[{id:'booking-1',user_id:other,property_id:'property-1',payment_status:'unpaid',status:'pending',total_amount:180000}]:table==='properties'?[{id:'property-1',title:'Test Residence',created_by:other,status:'approved'}]:table==='scenes'?[{id:'scene-1',property_id:'property-1'}]:table==='conversations'?[{id:'conv-1',guest_id:other,host_id:'00000000-0000-4000-8000-000000000003',subject:'Test Residence'}]:[];
  return new Response(JSON.stringify(data),{headers:{'Content-Type':'application/json'}});
 };
 const {default:app}=await import('../api/index.js');
@@ -35,3 +35,9 @@ test('unconfigured webhook rejects instead of acknowledging payment',async()=>{c
 test('empty image body cannot be uploaded',async()=>{assert.equal((await request('/api/upload',{method:'POST',body:{url:'untrusted'}})).status,415);});
 
 test('admin settings persist newly introduced keys with an upsert',async()=>{role='admin';writes=[];const r=await request('/api/admin/settings',{method:'PUT',body:{settings:{support_email:'support@example.test'}}});assert.equal(r.status,200);const write=writes.find(w=>w.table==='platform_settings');assert.equal(write.options.method,'POST');assert.equal(JSON.parse(write.options.body)[0].key,'support_email');assert.match(write.options.headers.Prefer,/merge-duplicates/);role='user';});
+test('property messaging requires auth, validates content, and isolates conversations',async()=>{
+ assert.equal((await request('/api/messages/property/property-1',{token:''})).status,401);
+ assert.equal((await request('/api/messages/property/property-1',{method:'POST',token:'',body:{content:'Hi'}})).status,401);
+ assert.equal((await request('/api/messages/property/property-1',{method:'POST',body:{content:'   '}})).status,400);
+ assert.equal((await request('/api/messages/conv-1')).status,403);
+});

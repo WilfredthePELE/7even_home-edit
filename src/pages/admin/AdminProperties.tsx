@@ -41,19 +41,19 @@ export default function AdminProperties() {
     return true;
   });
 
-  if (loading) return <div className="flex items-center justify-center min-h-[60vh]"><Loader2 className="animate-spin text-orange-500" size={36} /></div>;
+  if (loading) return <div className="flex items-center justify-center min-h-[60vh]"><Loader2 className="animate-spin text-rose-900" size={36} /></div>;
 
   return (
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
       {/* Header */}
       <motion.div variants={item} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-500">Management</span>
+          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-rose-900">Management</span>
           <h1 className="text-2xl font-black text-[#0c0d12] tracking-tight mt-1">Properties</h1>
           <p className="text-sm text-gray-500 font-medium mt-0.5">{props.length} total properties</p>
         </div>
         <Link to="/admin/properties/new">
-          <button className="h-11 px-5 bg-[#0c0d12] hover:bg-orange-500 text-white font-black text-[11px] uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 shadow-lg active:scale-[0.97] cursor-pointer">
+          <button className="h-11 px-5 bg-[#0c0d12] hover:bg-rose-900 text-white font-black text-[11px] uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 shadow-lg active:scale-[0.97] cursor-pointer">
             <Plus size={16} /> Add Property
           </button>
         </Link>
@@ -65,10 +65,10 @@ export default function AdminProperties() {
           <div className="relative flex-1">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input type="text" placeholder="Search properties..." value={search} onChange={e => setSearch(e.target.value)}
-              className="pl-9 pr-4 py-2.5 w-full rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all" />
+              className="pl-9 pr-4 py-2.5 w-full rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-900/20 focus:border-rose-900 transition-all" />
           </div>
           <select value={statusF} onChange={e => setStatusF(e.target.value)}
-            className="px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
+            className="px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-rose-900/20 focus:border-rose-900">
             <option value="all">All Status</option>
             <option value="Active">Active</option>
             <option value="Draft">Draft</option>
@@ -85,7 +85,7 @@ export default function AdminProperties() {
           <p className="text-lg font-black text-gray-500">No properties found</p>
           <p className="text-sm text-gray-400 font-medium mb-4">Try adjusting your filters</p>
           <Link to="/admin/properties/new">
-            <button className="h-11 px-5 bg-[#0c0d12] hover:bg-orange-500 text-white font-black text-[11px] uppercase tracking-wider rounded-xl transition-all cursor-pointer">
+            <button className="h-11 px-5 bg-[#0c0d12] hover:bg-rose-900 text-white font-black text-[11px] uppercase tracking-wider rounded-xl transition-all cursor-pointer">
               <Plus size={16} /> Add First Property
             </button>
           </Link>
@@ -96,7 +96,7 @@ export default function AdminProperties() {
             const images = safeImages(prop.images);
             return (
               <motion.div key={prop.id} variants={item}
-                className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg hover:border-orange-200/50 transition-all duration-300 p-4 flex flex-col sm:flex-row sm:items-center gap-4 group">
+                className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg hover:border-rose-200/50 transition-all duration-300 p-4 flex flex-col sm:flex-row sm:items-center gap-4 group">
                 {/* Thumbnail */}
                 <div className="w-full sm:w-16 h-20 sm:h-16 rounded-xl bg-gray-100 overflow-hidden shrink-0">
                   {images[0] ? <img src={images[0]} alt="" className="w-full h-full object-cover" />
@@ -121,7 +121,7 @@ export default function AdminProperties() {
                   </div>
                   <div className="flex items-center gap-1">
                     <button onClick={() => toggleStatus(prop.id, prop.status)}
-                      className="p-2 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-orange-500 transition-colors" title="Toggle Status">
+                      className="p-2 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-rose-900 transition-colors" title="Toggle Status">
                       <Eye size={15} />
                     </button>
                     <button onClick={() => navigate(`/admin/properties/${prop.id}/edit`)}

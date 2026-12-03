@@ -28,6 +28,7 @@ import {
   deleteProperty,
   deleteBooking,
 } from '../db.js';
+import { cleanupBookingConversation } from '../messaging.js';
 
 const router = Router();
 
@@ -295,6 +296,10 @@ router.patch('/bookings/:id', async (req: Request, res: Response) => {
       tenure_months: booking.tenure_months,
       check_out_date: booking.check_out_date,
     });
+
+    if (status === 'completed' || status === 'cancelled') {
+      await cleanupBookingConversation(req.params.id);
+    }
 
     logAction(req.user!.userId, 'update_booking', 'booking', req.params.id,
       `Status: ${booking.status} → ${status || booking.status}`);

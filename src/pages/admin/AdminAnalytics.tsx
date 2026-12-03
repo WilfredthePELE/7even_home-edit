@@ -10,7 +10,7 @@ import {
   AreaChart, Area, PieChart, Pie, Cell, Legend, LineChart, Line
 } from 'recharts';
 
-const COLORS = ['#D35400', '#0F172A', '#E67E22', '#64748B', '#94A3B8'];
+const COLORS = ['#7B1E32', '#0F172A', '#9B2C44', '#64748B', '#94A3B8'];
 
 export default function AdminAnalytics() {
   const [stats, setStats] = useState<any>(null);
@@ -89,15 +89,15 @@ export default function AdminAnalytics() {
               <AreaChart data={monthlyData.length > 0 ? monthlyData : [{ name: 'No data', bookings: 0 }]}>
                 <defs>
                   <linearGradient id="analyticsBookings" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#D35400" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#D35400" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#7B1E32" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#7B1E32" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#94A3B8', fontSize: 12 }} dy={10} />
                 <YAxis hide />
                 <Tooltip contentStyle={{ border: 'none', borderRadius: '12px', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }} />
-                <Area type="monotone" dataKey="bookings" stroke="#D35400" strokeWidth={3} fill="url(#analyticsBookings)" />
+                <Area type="monotone" dataKey="bookings" stroke="#7B1E32" strokeWidth={3} fill="url(#analyticsBookings)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -159,7 +159,7 @@ export default function AdminAnalytics() {
               <PieChart>
                 <Pie data={occupancyData} cx="50%" cy="50%" innerRadius={70} outerRadius={100} paddingAngle={5} dataKey="value">
                   <Cell fill="#0F172A" />
-                  <Cell fill="#D35400" />
+                  <Cell fill="#7B1E32" />
                 </Pie>
                 <Tooltip />
                 <Legend />

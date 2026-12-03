@@ -23,12 +23,19 @@ export default function TourViewer({
   propertyId,
   property,
   defaultMode = '3d',
+  mode,
+  hideModeBar = false,
+  onFallbackToPhotos,
 }: {
   propertyId?: string;
   property?: WalkthroughPropertySpec;
   defaultMode?: '3d' | 'panorama';
+  mode?: '3d' | 'panorama';
+  hideModeBar?: boolean;
+  onFallbackToPhotos?: () => void;
 }) {
   const [viewMode, setViewMode] = useState<'3d' | 'panorama'>(defaultMode);
+  const activeMode = mode ?? viewMode;
   const [scenes, setScenes] = useState<TourScene[]>([]);
   const [fetchedProp, setFetchedProp] = useState<WalkthroughPropertySpec | undefined>(property);
   const [index, setIndex] = useState(0);
@@ -97,7 +104,7 @@ export default function TourViewer({
   const spherical = Boolean(scene?.image_url?.includes('#projection=equirectangular'));
 
   useEffect(() => {
-    if (viewMode !== 'panorama') return;
+    if (activeMode !== 'panorama') return;
     setImageError(false);
     if (surface.current) surface.current.scrollLeft = 0;
     if (!spherical || !surface.current || !scene?.image_url) return;
@@ -137,12 +144,12 @@ export default function TourViewer({
       img.onerror = null;
       viewer?.destroy();
     };
-  }, [scene?.image_url, spherical, retry, viewMode]);
+  }, [scene?.image_url, spherical, retry, activeMode]);
 
   if (loading && !effectiveProp) {
     return (
       <div className="tv-status" role="status">
-        <Loader2 className="rs-spin text-[#b94700]" />
+        <Loader2 className="rs-spin text-[#7B1E32]" />
         <span>Preparing 3D walkthrough…</span>
       </div>
     );
@@ -161,44 +168,45 @@ export default function TourViewer({
 
   return (
     <div className="space-y-3" ref={shell}>
-      {/* Sub-navigation between Interactive 3D Walkthrough and Room Photo Panoramas */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setViewMode('3d')}
-            className={cn(
-              'inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full text-xs font-semibold cursor-pointer transition-colors border whitespace-nowrap shrink-0',
-              viewMode === '3d'
-                ? 'bg-[#2C3E50] text-white border-[#2C3E50]'
-                : 'bg-white text-gray-700 border-gray-200 hover:bg-[#F8F7F4]'
-            )}
-          >
-            <Box size={14} />
-            <span>Interactive 3D Walkthrough</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('panorama')}
-            className={cn(
-              'inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full text-xs font-semibold cursor-pointer transition-colors border whitespace-nowrap shrink-0',
-              viewMode === 'panorama'
-                ? 'bg-[#2C3E50] text-white border-[#2C3E50]'
-                : 'bg-white text-gray-700 border-gray-200 hover:bg-[#F8F7F4]'
-            )}
-          >
-            <Camera size={14} />
-            <span>Room Panoramas ({effectiveScenes.length})</span>
-          </button>
+      {!hideModeBar && (
+        <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <button
+              type="button"
+              onClick={() => setViewMode('3d')}
+              className={cn(
+                'inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full text-xs font-semibold cursor-pointer transition-colors border whitespace-nowrap shrink-0',
+                activeMode === '3d'
+                  ? 'bg-[#7B1E32] text-white border-[#7B1E32]'
+                  : 'bg-white text-gray-700 border-gray-200 hover:bg-[#F8F7F4]'
+              )}
+            >
+              <Box size={14} />
+              <span>Interactive 3D Walkthrough</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('panorama')}
+              className={cn(
+                'inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full text-xs font-semibold cursor-pointer transition-colors border whitespace-nowrap shrink-0',
+                activeMode === 'panorama'
+                  ? 'bg-[#7B1E32] text-white border-[#7B1E32]'
+                  : 'bg-white text-gray-700 border-gray-200 hover:bg-[#F8F7F4]'
+              )}
+            >
+              <Camera size={14} />
+              <span>Room Panoramas ({effectiveScenes.length})</span>
+            </button>
+          </div>
+
+          <span className="inline-flex items-center gap-1.5 text-xs text-gray-500 font-medium">
+            <Compass size={13} className="text-[#7B1E32]" />
+            {effectiveScenes.length} rooms mapped
+          </span>
         </div>
+      )}
 
-        <span className="inline-flex items-center gap-1.5 text-xs text-gray-500 font-medium">
-          <Compass size={13} className="text-[#b94700]" />
-          {effectiveScenes.length} rooms mapped
-        </span>
-      </div>
-
-      {viewMode === '3d' ? (
+      {activeMode === '3d' ? (
         <ThreeDWalkthrough
           property={effectiveProp}
           scenes={effectiveScenes.map((s) => ({
@@ -206,7 +214,7 @@ export default function TourViewer({
             name: s.room_name,
             imageUrl: s.image_url,
           }))}
-          onFallbackToPhotos={() => setViewMode('panorama')}
+          onFallbackToPhotos={onFallbackToPhotos || (() => setViewMode('panorama'))}
         />
       ) : (
         <div className="tv-shell">
@@ -219,7 +227,7 @@ export default function TourViewer({
                   : 'Drag or scroll horizontally to explore this room'}
               </p>
             </div>
-            {document.fullscreenEnabled && (
+            {typeof document !== 'undefined' && document.fullscreenEnabled && (
               <button
                 aria-label="Toggle tour fullscreen"
                 onClick={() => {

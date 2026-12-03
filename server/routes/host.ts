@@ -15,6 +15,13 @@ import {
   markNotificationRead, markAllNotificationsRead, insertNotification,
   updateUserProfile, insertPropertyVideo, getPropertyVideos,
 } from '../db.js';
+import {
+  cleanupBookingConversation,
+  sweepExpiredStayConversations,
+  broadcastToUsers,
+  isPaidActiveBooking,
+  isDealEnded,
+} from '../messaging.js';
 
 const router = Router();
 
@@ -425,6 +432,10 @@ router.patch('/bookings/:id/status', async (req: Request, res: Response) => {
       status, updated_at: new Date().toISOString(),
     }).eq('id', req.params.id);
 
+    if (status === 'completed' || status === 'cancelled') {
+      await cleanupBookingConversation(req.params.id);
+    }
+
     await insertNotification.run({
       id: uuidv4(), user_id: booking.user_id,
       type: status === 'confirmed' ? 'booking_confirmed' : status === 'cancelled' ? 'booking_cancelled' : 'system',
@@ -525,8 +536,17 @@ router.get('/earnings', async (_req: Request, res: Response) => {
 // ─── MESSAGES ──────────────────────────────────────
 router.get('/messages', async (req: Request, res: Response) => {
   try {
-    const conversations = await getConversationsByUser.all(req.user!.userId);
-    res.json({ conversations });
+    await sweepExpiredStayConversations();
+    const conversations = (await getConversationsByUser.all(req.user!.userId)) as any[];
+    const paidOnly: any[] = [];
+    for (const c of conversations || []) {
+      if (!c.booking_id) continue;
+      const b = await findBookingById.get(c.booking_id) as any;
+      if (isPaidActiveBooking(b) && !isDealEnded(b)) {
+        paidOnly.push(c);
+      }
+    }
+    res.json({ conversations: paidOnly });
   } catch (err: any) {
     res.status(500).json({ error: 'Failed to fetch conversations' });
   }
@@ -534,8 +554,26 @@ router.get('/messages', async (req: Request, res: Response) => {
 
 router.get('/messages/:conversationId', async (req: Request, res: Response) => {
   try {
-    const {data: conversation,error: ce}=await supabase.from('conversations').select('guest_id,host_id').eq('id',req.params.conversationId).single();
-    if(ce || !conversation || ![conversation.guest_id,conversation.host_id].includes(req.user!.userId)){res.status(403).json({error:'Not your conversation'});return;}
+    await sweepExpiredStayConversations();
+    const { data: conversation, error: ce } = await supabase.from('conversations').select('guest_id,host_id,booking_id').eq('id', req.params.conversationId).single();
+    if (ce || !conversation || ![conversation.guest_id, conversation.host_id].includes(req.user!.userId)) {
+      res.status(403).json({ error: 'Not your conversation' });
+      return;
+    }
+    if (!conversation.booking_id) {
+      res.status(403).json({ error: 'Messaging unlocks only for confirmed paid stays' });
+      return;
+    }
+    const booking = await findBookingById.get(conversation.booking_id) as any;
+    if (!booking || isDealEnded(booking)) {
+      if (booking) await cleanupBookingConversation(booking.id);
+      res.status(410).json({ cleared: true, error: 'This stay has ended and its chat history has been cleared.' });
+      return;
+    }
+    if (!isPaidActiveBooking(booking)) {
+      res.status(403).json({ error: 'Payment must be confirmed before messaging.' });
+      return;
+    }
     const messages = await getMessagesByConversation.all(req.params.conversationId);
     await markMessagesRead.run(req.params.conversationId, req.user!.userId);
     res.json({ messages });
@@ -550,42 +588,81 @@ router.post('/messages', async (req: Request, res: Response) => {
     let convId = conversation_id;
 
     if (!convId) {
-      convId = uuidv4();
       const bookingId = req.body.booking_id;
-      const propertyId = req.body.property_id;
+      if (!bookingId) {
+        res.status(403).json({ error: 'A confirmed paid booking is required to start a conversation' });
+        return;
+      }
+      const booking = await findBookingById.get(bookingId) as any;
+      if (!isPaidActiveBooking(booking) || isDealEnded(booking)) {
+        res.status(403).json({ error: 'Messaging unlocks only for active paid stays' });
+        return;
+      }
+      convId = uuidv4();
       const isHost = req.user!.role === 'host';
       await supabase.from('conversations').insert({
         id: convId,
-        booking_id: bookingId || null,
+        booking_id: bookingId,
         guest_id: isHost ? recipient_id : req.user!.userId,
         host_id: isHost ? req.user!.userId : recipient_id,
-        subject: req.body.subject || 'New conversation',
+        subject: req.body.subject || 'Residence Stay',
       });
     }
 
-    const {data: conversation,error: ce}=await supabase.from('conversations').select('guest_id,host_id').eq('id',convId).single();
-    if(ce || !conversation || ![conversation.guest_id,conversation.host_id].includes(req.user!.userId)){res.status(403).json({error:'Not your conversation'});return;}
-    if(typeof content!=='string'||!content.trim()||content.length>5000){res.status(400).json({error:'Message must contain 1–5000 characters'});return;}
+    const { data: conversation, error: ce } = await supabase.from('conversations').select('guest_id,host_id,booking_id').eq('id', convId).single();
+    if (ce || !conversation || ![conversation.guest_id, conversation.host_id].includes(req.user!.userId)) {
+      res.status(403).json({ error: 'Not your conversation' });
+      return;
+    }
+    if (!conversation.booking_id) {
+      res.status(403).json({ error: 'Messaging unlocks only for confirmed paid stays' });
+      return;
+    }
+    const booking = await findBookingById.get(conversation.booking_id) as any;
+    if (!booking || isDealEnded(booking)) {
+      if (booking) await cleanupBookingConversation(booking.id);
+      res.status(410).json({ cleared: true, error: 'This stay has ended and its chat history has been cleared.' });
+      return;
+    }
+    if (!isPaidActiveBooking(booking)) {
+      res.status(403).json({ error: 'Payment must be confirmed before messaging.' });
+      return;
+    }
+    if (typeof content !== 'string' || !content.trim() || content.length > 5000) {
+      res.status(400).json({ error: 'Message must contain 1–5000 characters' });
+      return;
+    }
+    const trimmedContent = content.trim();
     const msgId = uuidv4();
-    await insertMessage.run(msgId, convId, req.user!.userId, content || '');
+    const createdAt = new Date().toISOString();
+    await insertMessage.run(msgId, convId, req.user!.userId, trimmedContent);
 
-    if (recipient_id) {
+    const targetRecipient = req.user!.userId === conversation.guest_id ? conversation.host_id : conversation.guest_id;
+    if (targetRecipient) {
       await insertNotification.run({
-        id: uuidv4(), user_id: recipient_id,
+        id: uuidv4(), user_id: targetRecipient,
         type: 'message', title: 'New message',
-        body: content?.slice(0, 100) || '',
+        body: trimmedContent.slice(0, 100),
         reference_type: 'conversation', reference_id: convId,
       });
     }
 
-    res.status(201).json({
-      message: {
-        id: msgId, conversation_id: convId,
-        sender_id: req.user!.userId, content, read: 0,
-        created_at: new Date().toISOString(),
-      },
+    const message = {
+      id: msgId,
       conversation_id: convId,
+      sender_id: req.user!.userId,
+      content: trimmedContent,
+      read: false,
+      created_at: createdAt,
+    };
+    broadcastToUsers([conversation.guest_id, conversation.host_id], {
+      type: 'message:created',
+      conversationId: convId,
+      bookingId: conversation.booking_id,
+      message,
     });
+
+    res.status(201).json({ message, conversation_id: convId });
   } catch (err: any) {
     console.error('Send message error:', err);
     res.status(500).json({ error: 'Failed to send message' });

@@ -4,8 +4,9 @@
  */
 
 import {
-  LayoutGrid, Building2, Home, Castle, MapPin, Waves, Wifi, ShieldCheck, SlidersHorizontal
+  LayoutGrid, Building2, Home, Castle, SlidersHorizontal
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { cn } from '@/lib/utils';
 
 export interface CategoryOption {
@@ -24,13 +25,6 @@ export const HOME_CATEGORIES: CategoryOption[] = [
   { id: 'apartments', label: 'Apartments', icon: Building2, filter: { propertyType: 'Apartment' } },
   { id: 'villas', label: 'Villas', icon: Castle, filter: { propertyType: 'Villa' } },
   { id: 'houses', label: 'Houses', icon: Home, filter: { propertyType: 'House' } },
-  { id: 'old-gra', label: 'Old GRA', icon: MapPin, filter: { neighborhood: 'Old GRA' } },
-  { id: 'gra-2', label: 'GRA Phase 2', icon: MapPin, filter: { neighborhood: 'GRA Phase 2' } },
-  { id: 'trans-amadi', label: 'Trans Amadi', icon: MapPin, filter: { neighborhood: 'Trans Amadi' } },
-  { id: 'woji', label: 'Woji', icon: MapPin, filter: { neighborhood: 'Woji' } },
-  { id: 'pool', label: 'Pool', icon: Waves, filter: { amenities: 'Pool' } },
-  { id: 'wifi', label: 'High-speed Wifi', icon: Wifi, filter: { amenities: 'Wifi' } },
-  { id: 'security', label: '24/7 Security', icon: ShieldCheck, filter: { amenities: 'Security' } },
 ];
 
 interface CategoryFilterProps {
@@ -48,8 +42,8 @@ export default function CategoryFilter({
 }: CategoryFilterProps) {
   return (
     <div className="bg-[#FDFDFC]/95 backdrop-blur-md border-b border-gray-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-4">
-        <div className="flex-1 flex items-center gap-6 sm:gap-8 overflow-x-auto py-3 no-scrollbar">
+      <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 flex items-center gap-4">
+        <div className="flex-1 grid grid-cols-4 items-center pt-2 pb-0">
           {HOME_CATEGORIES.map((cat) => {
             const Icon = cat.icon;
             const isActive = activeId === cat.id;
@@ -60,16 +54,28 @@ export default function CategoryFilter({
                 onClick={() => onSelect(cat)}
                 aria-pressed={isActive}
                 className={cn(
-                  "flex flex-col items-center gap-1.5 min-w-fit pb-2 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                  "relative justify-self-center flex flex-col items-center justify-center gap-1 min-w-[64px] sm:min-w-[88px] min-h-[48px] px-2 sm:px-4 pb-2.5 transition-all duration-150 active:scale-95 whitespace-nowrap cursor-pointer",
                   isActive
-                    ? "text-[#b94700] border-[#b94700]"
-                    : "text-gray-600 border-transparent hover:text-[#0A0A0A] hover:border-gray-300"
+                    ? "text-[#7B1E32]"
+                    : "text-gray-600 hover:text-[#0A0A0A]"
                 )}
               >
-                <Icon size={20} strokeWidth={isActive ? 2 : 1.6} />
-                <span className={cn("text-xs", isActive ? "font-semibold" : "font-medium")}>
+                <Icon
+                  size={20}
+                  strokeWidth={isActive ? 2.1 : 1.6}
+                  className={cn('transition-transform duration-150', isActive && 'scale-105')}
+                />
+                <span className={cn("text-[11px] sm:text-xs transition-colors duration-150", isActive ? "font-semibold" : "font-medium")}>
                   {cat.label}
                 </span>
+                {isActive && (
+                  <motion.span
+                    layoutId="category-filter-underline"
+                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    aria-hidden="true"
+                    className="absolute bottom-0 inset-x-1 sm:inset-x-2 h-[2.5px] rounded-t-full bg-[#7B1E32]"
+                  />
+                )}
               </button>
             );
           })}
@@ -79,12 +85,12 @@ export default function CategoryFilter({
           <button
             type="button"
             onClick={onOpenFilters}
-            className="hidden sm:inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-gray-200 bg-white hover:bg-[#F8F7F4] text-xs font-semibold text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            className="hidden sm:inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-gray-200 bg-white hover:bg-[#F8F7F4] active:scale-95 text-xs font-semibold text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer transition-all duration-150"
           >
             <SlidersHorizontal size={14} />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="w-5 h-5 rounded-full bg-[#b94700] text-white text-[11px] font-bold flex items-center justify-center">
+              <span className="w-5 h-5 rounded-full bg-[#7B1E32] text-white text-[11px] font-bold flex items-center justify-center">
                 {activeFilterCount}
               </span>
             )}

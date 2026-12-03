@@ -35,6 +35,7 @@ export default function SevenSplash({ onFinish }: { onFinish?: () => void }) {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
+        fontFamily: "'Plus Jakarta Sans', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
         transition: 'opacity 0.5s ease-out',
       }}
     >
@@ -67,11 +68,10 @@ export default function SevenSplash({ onFinish }: { onFinish?: () => void }) {
         >
           <defs>
             <linearGradient id="sevenGradient" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stopColor="#FF3800" />
-              <stop offset="25%" stopColor="#FF5500" />
-              <stop offset="55%" stopColor="#FF7A00" />
-              <stop offset="80%" stopColor="#FFA000" />
-              <stop offset="100%" stopColor="#FFBA00" />
+              <stop offset="0%" stopColor="#7B1E32" />
+              <stop offset="35%" stopColor="#9B2C44" />
+              <stop offset="70%" stopColor="#D88A99" />
+              <stop offset="100%" stopColor="#E2A3AF" />
             </linearGradient>
 
             <filter id="neonGlow" x="-25%" y="-25%" width="150%" height="150%">
@@ -97,7 +97,7 @@ export default function SevenSplash({ onFinish }: { onFinish?: () => void }) {
           <path
             d={SEVEN_GEOMETRY.closedPath}
             fill="none"
-            stroke="#FF5500"
+            stroke="#9B2C44"
             strokeWidth={4}
             strokeLinejoin="miter"
             strokeMiterlimit="6"
@@ -225,7 +225,7 @@ export default function SevenSplash({ onFinish }: { onFinish?: () => void }) {
         <div
           style={{
             height: '100%',
-            background: 'linear-gradient(to right, #FF3800, #FFBA00)',
+            background: 'linear-gradient(to right, #7B1E32, #D88A99)',
             borderRadius: 2,
             animation: 'progress 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite',
           }}

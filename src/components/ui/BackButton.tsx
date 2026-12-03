@@ -10,7 +10,7 @@ export default function BackButton({ className, label = 'Back' }: { className?: 
       type="button"
       onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
       className={cn(
-        "inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-gray-500 hover:text-orange-500 transition-colors px-2 py-1.5 rounded-lg hover:bg-orange-50 cursor-pointer",
+        "inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-gray-500 hover:text-rose-900 transition-colors px-2 py-1.5 rounded-lg hover:bg-rose-50 cursor-pointer",
         className
       )}
     >

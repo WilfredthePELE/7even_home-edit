@@ -293,14 +293,14 @@ export default function AdminPropertyForm() {
           <div className="pt-4 border-t border-gray-100">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Box size={18} className="text-orange-500" />
+                <Box size={18} className="text-rose-900" />
                 <h3 className="font-heading font-bold text-sm text-slate-900">360° Virtual Tour</h3>
               </div>
               <Button
                 type="button"
                 onClick={() => setShowPanoScanner(true)}
                 variant="outline"
-                className="rounded-xl h-10 px-4 text-xs font-bold uppercase tracking-widest flex items-center gap-2 border-orange-200 text-orange-600 hover:bg-orange-50"
+                className="rounded-xl h-10 px-4 text-xs font-bold uppercase tracking-widest flex items-center gap-2 border-rose-200 text-rose-900 hover:bg-rose-50"
               >
                 <RotateCcw size={14} />
                 Capture 360°

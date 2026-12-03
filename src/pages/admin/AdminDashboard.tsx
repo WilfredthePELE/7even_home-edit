@@ -8,7 +8,7 @@ import { api } from '@/services/api';
 import { motion } from 'motion/react';
 import { BarChart, Bar, XAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell } from 'recharts';
 
-const COLORS = ['#f97316', '#0c0d12', '#fb923c', '#94a3b8', '#64748b'];
+const COLORS = ['#7B1E32', '#0c0d12', '#9B2C44', '#94a3b8', '#64748b'];
 
 function formatCurrency(n: number) {
   return new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(n);
@@ -19,7 +19,7 @@ const item: Variants = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0
 
 function StatCard({ label, value, icon: Icon, trend, gradient, isLoading }: any) {
   return (
-    <motion.div variants={item} className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-lg hover:border-orange-200/50 transition-all duration-300 group">
+    <motion.div variants={item} className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-lg hover:border-rose-200/50 transition-all duration-300 group">
       <div className="flex items-start justify-between mb-3">
         <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", gradient)}>
           <Icon size={20} className="text-white" />
@@ -58,7 +58,7 @@ export default function AdminDashboard() {
 
   if (loading) return (
     <div className="flex items-center justify-center min-h-[60vh]">
-      <Loader2 className="animate-spin text-orange-500" size={36} />
+      <Loader2 className="animate-spin text-rose-900" size={36} />
     </div>
   );
 
@@ -71,12 +71,12 @@ export default function AdminDashboard() {
       {/* Header */}
       <motion.div variants={item} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-500">Admin Control</span>
+          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-rose-900">Admin Control</span>
           <h1 className="text-2xl lg:text-3xl font-black text-[#0c0d12] tracking-tight mt-1">Dashboard</h1>
           <p className="text-sm text-gray-500 font-medium mt-0.5">Overview of your property portfolio</p>
         </div>
         <Link to="/admin/properties/new">
-          <button className="h-11 px-5 bg-[#0c0d12] hover:bg-orange-500 text-white font-black text-[11px] uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 shadow-lg active:scale-[0.97] cursor-pointer">
+          <button className="h-11 px-5 bg-[#0c0d12] hover:bg-rose-900 text-white font-black text-[11px] uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 shadow-lg active:scale-[0.97] cursor-pointer">
             <PlusCircle size={16} /> Add Property
           </button>
         </Link>
@@ -84,7 +84,7 @@ export default function AdminDashboard() {
 
       {/* Stats Grid */}
       <motion.div variants={container} className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
-        <StatCard label="Total Properties" value={stats?.totalProperties || 0} icon={Building2} gradient="bg-gradient-to-br from-orange-400 to-orange-600" isLoading={loading} />
+        <StatCard label="Total Properties" value={stats?.totalProperties || 0} icon={Building2} gradient="bg-gradient-to-br from-rose-300 to-rose-900" isLoading={loading} />
         <StatCard label="Total Bookings" value={stats?.totalBookings || 0} icon={CalendarCheck} gradient="bg-gradient-to-br from-slate-700 to-slate-900"
           trend={stats?.pendingBookings > 0 ? { value: `${stats.pendingBookings} pending`, positive: true } : undefined} isLoading={loading} />
         <StatCard label="Active Users" value={stats?.totalUsers || 0} icon={Users} gradient="bg-gradient-to-br from-blue-500 to-blue-700" isLoading={loading} />
@@ -108,11 +108,11 @@ export default function AdminDashboard() {
           <div className="h-[260px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={monthly.length ? monthly : [{ name: 'No data', value: 0 }]}>
-                <defs><linearGradient id="bkg" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#f97316" stopOpacity={0.25} /><stop offset="95%" stopColor="#f97316" stopOpacity={0} /></linearGradient></defs>
+                <defs><linearGradient id="bkg" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#7B1E32" stopOpacity={0.25} /><stop offset="95%" stopColor="#7B1E32" stopOpacity={0} /></linearGradient></defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 11 }} dy={8} />
                 <Tooltip contentStyle={{ border: 'none', borderRadius: '12px', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', padding: '8px 12px' }} />
-                <Area type="monotone" dataKey="value" stroke="#f97316" strokeWidth={2.5} fill="url(#bkg)" />
+                <Area type="monotone" dataKey="value" stroke="#7B1E32" strokeWidth={2.5} fill="url(#bkg)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -169,8 +169,8 @@ export default function AdminDashboard() {
             ) : (
               stats.recentProperties.slice(0, 4).map((p: any, i: number) => (
                 <div key={p.id || i} className="flex items-center gap-3 py-2 border-b border-gray-50 last:border-0">
-                  <div className="w-7 h-7 rounded-lg bg-orange-50 flex items-center justify-center shrink-0">
-                    <Building2 size={13} className="text-orange-500" />
+                  <div className="w-7 h-7 rounded-lg bg-rose-50 flex items-center justify-center shrink-0">
+                    <Building2 size={13} className="text-rose-900" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold text-gray-900 truncate">{p.title}</p>

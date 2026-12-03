@@ -76,7 +76,7 @@ export default function HostProperties() {
           <h2 className="text-xl font-heading font-bold text-slate-900">My Properties</h2>
           <p className="text-sm text-slate-500 mt-1">{properties.length} propert{properties.length !== 1 ? 'ies' : 'y'}</p>
         </div>
-        <Link to="/host/properties/new" className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-orange-600 text-white px-5 py-2.5 rounded-xl font-semibold text-sm hover:from-orange-600 hover:to-orange-700 transition-all shadow-lg shadow-orange-500/20">
+        <Link to="/host/properties/new" className="inline-flex items-center gap-2 bg-gradient-to-r from-[#7B1E32] to-[#9B2C44] text-white px-5 py-2.5 rounded-xl font-semibold text-sm hover:from-[#9B2C44] hover:to-[#7B1E32] transition-all shadow-lg shadow-rose-900/20">
           <Plus size={18} /> Add Property
         </Link>
       </div>
@@ -95,7 +95,7 @@ export default function HostProperties() {
         <select
           value={statusFilter}
           onChange={e => setStatusFilter(e.target.value)}
-          className="h-11 rounded-xl border border-gray-200 px-4 text-sm font-medium text-slate-700 bg-white focus:ring-2 focus:ring-orange-500"
+          className="h-11 rounded-xl border border-gray-200 px-4 text-sm font-medium text-slate-700 bg-white focus:ring-2 focus:ring-rose-900"
         >
           <option value="">All Statuses</option>
           <option value="Active">Active</option>
@@ -109,7 +109,7 @@ export default function HostProperties() {
       {/* Properties Grid */}
       {loading ? (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="animate-spin text-orange-500" size={32} />
+          <Loader2 className="animate-spin text-rose-900" size={32} />
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-2xl border border-gray-100">
@@ -121,7 +121,7 @@ export default function HostProperties() {
             {!searchTerm && !statusFilter && 'Add your first property to start hosting'}
           </p>
           {!searchTerm && !statusFilter && (
-            <Link to="/host/properties/new" className="inline-flex items-center gap-2 bg-orange-500 text-white px-5 py-2.5 rounded-xl font-semibold text-sm hover:bg-orange-600 transition-all">
+            <Link to="/host/properties/new" className="inline-flex items-center gap-2 bg-[#7B1E32] text-white px-5 py-2.5 rounded-xl font-semibold text-sm hover:bg-[#9B2C44] transition-all">
               <Plus size={18} /> Add Your First Property
             </Link>
           )}
@@ -146,9 +146,9 @@ export default function HostProperties() {
                 </div>
                 <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
                   <button onClick={() => navigate(`/host/properties/${prop.id}/tour`)}
-                    className="p-2 bg-white rounded-xl shadow hover:bg-orange-50 transition-colors"
+                    className="p-2 bg-white rounded-xl shadow hover:bg-rose-50 transition-colors"
                     title="Room Studio — capture and manage your tour" aria-label="Open Room Studio">
-                    <Rotate3D size={14} className="text-orange-500" />
+                    <Rotate3D size={14} className="text-rose-900" />
                   </button>
                   <button onClick={() => navigate(`/host/properties/${prop.id}/edit`)}
                     className="p-2 bg-white rounded-xl shadow hover:bg-gray-50 transition-colors"
@@ -170,7 +170,7 @@ export default function HostProperties() {
                   <MapPin size={13} /> {prop.location}
                 </p>
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-50">
-                  <p className="text-lg font-bold text-orange-600">{formatCurrency(prop.price)}<span className="text-xs font-normal text-gray-400">/month</span></p>
+                  <p className="text-lg font-bold text-rose-900">{formatCurrency(prop.price)}<span className="text-xs font-normal text-gray-400">/month</span></p>
                   <div className="flex items-center gap-1 text-sm text-gray-500">
                     <Star size={14} className="text-amber-400" fill="#fbbf24" />
                     {prop.rating || '5.0'}

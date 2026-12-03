@@ -6,6 +6,16 @@ import hostRoutes from '../server/routes/host.ts';
 import crypto from 'crypto';
 import { sbFetch, sign, verify, comparePw, rA, rAd, verifiedSupabaseUser, ownsProperty, rows, secret } from '../server/runtime.js';
 import { mountBookings, mountWebhook } from '../server/booking-api.js';
+import {
+  mountMessengerRoutes,
+  resolvePropertyRepresentative,
+  isPaidActiveBooking,
+  isDealEnded,
+  cleanupBookingConversation,
+  sweepExpiredStayConversations,
+  ensureBookingConversation,
+  broadcastToUsers,
+} from '../server/messaging.js';
 
 const SB = (process.env.SUPABASE_URL || '').replace(/\/rest\/v1\/?$/, '');
 const SK = process.env.SUPABASE_ANON_KEY || '';
@@ -721,6 +731,198 @@ app.put('/api/users/me', rA, async (req, res) => {
     const users = await r.json();
     res.json({ user: users[0] || updates });
   } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// ── In-App Guest <-> Apartment Representative Messenger ──
+mountMessengerRoutes(app);
+
+app.get('/api/messages', rA, async (req, res) => {
+  try {
+    await sweepExpiredStayConversations();
+    const uid = encodeURIComponent(req.user.userId);
+    const list = (await rows(`conversations?or=(guest_id.eq.${uid},host_id.eq.${uid})&order=last_message_at.desc`)) || [];
+    const active = [];
+    for (const c of list) {
+      if (!c.booking_id) continue;
+      const bRows = await rows(`bookings?id=eq.${encodeURIComponent(c.booking_id)}&select=id,status,payment_status,check_out_date&limit=1`).catch(() => []);
+      const b = bRows?.[0];
+      if (isPaidActiveBooking(b) && !isDealEnded(b)) active.push(c);
+    }
+    res.json({ conversations: active });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: 'Unable to load conversations' });
+  }
+});
+
+app.get('/api/messages/property/:propertyId', rA, async (req, res) => {
+  try {
+    await sweepExpiredStayConversations();
+    const propList = await rows(`properties?id=eq.${encodeURIComponent(req.params.propertyId)}&select=id,title,neighborhood,host_name,created_by,status&limit=1`);
+    const property = propList?.[0];
+    if (!property || (!['approved', 'Active'].includes(property.status) && req.user.role !== 'admin' && property.created_by !== req.user.userId)) {
+      return res.status(404).json({ error: 'Property not found' });
+    }
+    const owner = await resolvePropertyRepresentative(property);
+    const isOwner = Boolean(owner && owner.id === req.user.userId);
+
+    if (isOwner) {
+      return res.json({
+        conversation: null,
+        messages: [],
+        host: { id: owner?.id || null, name: property.host_name || owner?.full_name || 'Apartment Representative' },
+        isOwner: true,
+      });
+    }
+
+    const paidBookings =
+      (await rows(
+        `bookings?user_id=eq.${encodeURIComponent(req.user.userId)}&property_id=eq.${encodeURIComponent(property.id)}&payment_status=eq.paid&status=in.(confirmed,active)&order=created_at.desc&limit=1`
+      ).catch(() => [])) || [];
+    const activeBooking = paidBookings.find((b) => isPaidActiveBooking(b) && !isDealEnded(b)) || null;
+    if (!activeBooking) {
+      return res.status(403).json({
+        error: 'Messaging unlocks only after payment is confirmed for your stay.',
+      });
+    }
+
+    const conversation = await ensureBookingConversation(activeBooking, property);
+    let messages = [];
+    if (conversation) {
+      messages = (await rows(`messages?conversation_id=eq.${encodeURIComponent(conversation.id)}&order=created_at.asc`)) || [];
+      sbFetch(`messages?conversation_id=eq.${encodeURIComponent(conversation.id)}&sender_id=neq.${encodeURIComponent(req.user.userId)}&read=eq.false`, {
+        method: 'PATCH',
+        body: JSON.stringify({ read: true }),
+        headers: { Prefer: 'return=minimal' },
+      }).catch(() => {});
+    }
+
+    res.json({
+      conversation,
+      messages,
+      host: {
+        id: owner?.id || null,
+        name: property.host_name || owner?.full_name || 'Apartment Representative',
+      },
+      isOwner: false,
+    });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: 'Unable to load messages right now' });
+  }
+});
+
+app.post('/api/messages/property/:propertyId', rA, async (req, res) => {
+  try {
+    const rawContent = req.body?.content;
+    const content = typeof rawContent === 'string' ? rawContent.trim() : '';
+    if (!content || content.length > 2000) {
+      return res.status(400).json({ error: 'Message must be between 1 and 2000 characters' });
+    }
+
+    const propList = await rows(`properties?id=eq.${encodeURIComponent(req.params.propertyId)}&select=id,title,neighborhood,host_name,created_by,status&limit=1`);
+    const property = propList?.[0];
+    if (!property || (!['approved', 'Active'].includes(property.status) && req.user.role !== 'admin' && property.created_by !== req.user.userId)) {
+      return res.status(404).json({ error: 'Property not found' });
+    }
+
+    const owner = await resolvePropertyRepresentative(property);
+    if (!owner) {
+      return res.status(503).json({ error: 'Representative messaging is unavailable right now' });
+    }
+    if (owner.id === req.user.userId) {
+      return res.status(400).json({ error: 'You are the representative for this residence.' });
+    }
+
+    const paidBookings =
+      (await rows(
+        `bookings?user_id=eq.${encodeURIComponent(req.user.userId)}&property_id=eq.${encodeURIComponent(property.id)}&payment_status=eq.paid&status=in.(confirmed,active)&order=created_at.desc&limit=1`
+      ).catch(() => [])) || [];
+    const activeBooking = paidBookings.find((b) => isPaidActiveBooking(b) && !isDealEnded(b)) || null;
+    if (!activeBooking) {
+      return res.status(403).json({
+        error: 'Messaging unlocks only after payment is confirmed for your stay.',
+      });
+    }
+
+    const conversation = await ensureBookingConversation(activeBooking, property);
+    if (!conversation) {
+      return res.status(503).json({ error: 'Representative messaging is unavailable right now' });
+    }
+
+    const now = new Date().toISOString();
+    const msgId = crypto.randomUUID();
+    const msgPayload = {
+      id: msgId,
+      conversation_id: conversation.id,
+      sender_id: req.user.userId,
+      content,
+      read: false,
+      created_at: now,
+    };
+    const msgInserted = await rows('messages', {
+      method: 'POST',
+      body: JSON.stringify(msgPayload),
+      headers: { Prefer: 'return=representation' },
+    });
+    const message = msgInserted?.[0] || msgPayload;
+
+    await sbFetch(`conversations?id=eq.${encodeURIComponent(conversation.id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ last_message_at: now }),
+      headers: { Prefer: 'return=minimal' },
+    }).catch(() => {});
+
+    await sbFetch('notifications', {
+      method: 'POST',
+      body: JSON.stringify({
+        id: crypto.randomUUID(),
+        user_id: owner.id,
+        type: 'message',
+        title: `New message about ${property.title}`,
+        body: content.slice(0, 100),
+        reference_type: 'conversation',
+        reference_id: conversation.id,
+        read: false,
+      }),
+      headers: { Prefer: 'return=minimal' },
+    }).catch(() => {});
+
+    broadcastToUsers([conversation.guest_id, conversation.host_id], {
+      type: 'message:created',
+      conversationId: conversation.id,
+      bookingId: activeBooking.id,
+      message,
+    });
+
+    res.status(201).json({ conversation, message });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: 'Could not send message. Please retry.' });
+  }
+});
+
+app.get('/api/messages/:conversationId', rA, async (req, res) => {
+  try {
+    const convRows = await rows(`conversations?id=eq.${encodeURIComponent(req.params.conversationId)}&limit=1`);
+    const conv = convRows?.[0];
+    if (!conv || ![conv.guest_id, conv.host_id].includes(req.user.userId)) {
+      return res.status(403).json({ error: 'Not your conversation' });
+    }
+    if (!conv.booking_id) {
+      return res.status(403).json({ error: 'Messaging unlocks only after payment is confirmed.' });
+    }
+    const bRows = await rows(`bookings?id=eq.${encodeURIComponent(conv.booking_id)}&select=*&limit=1`);
+    const booking = bRows?.[0];
+    if (!booking || isDealEnded(booking)) {
+      if (booking) await cleanupBookingConversation(booking.id);
+      return res.status(410).json({ cleared: true, error: 'This stay has ended and its chat history has been cleared.' });
+    }
+    if (!isPaidActiveBooking(booking)) {
+      return res.status(403).json({ error: 'Messaging unlocks only after payment is confirmed.' });
+    }
+    const messages = (await rows(`messages?conversation_id=eq.${encodeURIComponent(conv.id)}&order=created_at.asc`)) || [];
+    res.json({ conversation: conv, messages });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: 'Unable to load conversation' });
+  }
 });
 
 // ── Host profile (self) ──

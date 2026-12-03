@@ -2,6 +2,7 @@ import express from 'express';
 import Stripe from 'stripe';
 import { rows, rA, rAd, asyncRoute } from './runtime.js';
 import { dateOnly, addMonths, quote, validatePayment } from './booking-domain.js';
+import { ensureBookingConversation, sweepExpiredStayConversations } from './messaging.js';
 const reply=fn=>asyncRoute(fn);
 function stay(start,months){try{return [dateOnly(start),addMonths(dateOnly(start),months)];}catch(e){throw Object.assign(e,{status:400});}}
 const rpc=(name,body)=>rows('rpc/'+name,{method:'POST',body:JSON.stringify(body)});
@@ -24,7 +25,8 @@ async function fulfill(session) {
   if (!session.metadata?.bookingId) return;
   const booking=await findBooking(session.metadata.bookingId);
   if (!validatePayment(session,booking)) throw Object.assign(new Error('Payment verification failed'),{status:409});
-  await rpc('confirm_booking_payment',{p_booking_id:booking.id,p_session_id:session.id,p_amount:session.amount_total});
+  const updated=await rpc('confirm_booking_payment',{p_booking_id:booking.id,p_session_id:session.id,p_amount:session.amount_total});
+  await ensureBookingConversation(updated || { ...booking, payment_status: 'paid', status: 'confirmed' }).catch(()=>{});
 }
 export function mountWebhook(app) {
   app.post('/api/payments/webhook',express.raw({type:'application/json',limit:'1mb'}),reply(async(req,res)=>{
@@ -86,8 +88,8 @@ export function mountBookings(app) {
     if (session.payment_status!=='paid') return res.json({paid:false,status:'pending'});
     await fulfill(session);res.json({paid:true,bookingId:b.id});
   }));
-  const list=async(user,all=false)=>rows(`bookings?${all?'':`user_id=eq.${user.userId}&`}select=*,properties(title,images,location,neighborhood)&order=created_at.desc`);
-  app.get('/api/bookings',rA,reply(async(req,res)=>res.json({bookings:await list(req.user)})));
+  const list=async(user,all=false)=>rows(`bookings?${all?'':`user_id=eq.${user.userId}&`}select=*,properties(title,images,location,neighborhood,host_name)&order=created_at.desc`);
+  app.get('/api/bookings',rA,reply(async(req,res)=>{await sweepExpiredStayConversations().catch(()=>{});res.json({bookings:await list(req.user)});}));
 
   app.get('/api/bookings/:id',rA,reply(async(req,res)=>res.json({booking:await findBooking(req.params.id,req.user)})));
   app.delete('/api/bookings/:id',rA,reply(async(req,res)=>{

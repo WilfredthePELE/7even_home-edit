@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from 'react';
+import { useRef, useState, type MouseEvent, type TouchEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Star, Bookmark, ImageOff, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Property } from '@/lib/data';
@@ -25,6 +25,8 @@ export default function PropertyCard({
   const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
   const [photoIdx, setPhotoIdx] = useState(0);
   const [message, setMessage] = useState('');
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const justSwiped = useRef(false);
 
   const images = Array.isArray(property.images) ? property.images.filter(Boolean) : [];
   const activeUrl = images[photoIdx] || images[0] || '';
@@ -46,19 +48,51 @@ export default function PropertyCard({
     }
   };
 
-  const stepPhoto = (delta: number, e: MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const stepPhoto = (delta: number, e?: MouseEvent<HTMLButtonElement>) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     if (images.length <= 1) return;
     setPhotoIdx((prev) => (prev + delta + images.length) % images.length);
   };
 
+  const onTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    if (images.length <= 1 || e.touches.length !== 1) return;
+    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    justSwiped.current = false;
+  };
+
+  const onTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    if (!touchStart.current || images.length <= 1 || e.changedTouches.length === 0) return;
+    const dx = e.changedTouches[0].clientX - touchStart.current.x;
+    const dy = e.changedTouches[0].clientY - touchStart.current.y;
+    touchStart.current = null;
+    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      justSwiped.current = true;
+      stepPhoto(dx < 0 ? 1 : -1);
+      setTimeout(() => { justSwiped.current = false; }, 250);
+    }
+  };
+
   return (
     <article className={`property-card property-card--${layout}`}>
-      <Link to={`/listing/${property.id}`} className="property-card-link">
-        <div className="property-card-media">
+      <Link
+        to={`/listing/${property.id}`}
+        onClick={(e) => {
+          if (justSwiped.current) {
+            e.preventDefault();
+            justSwiped.current = false;
+          }
+        }}
+        className="property-card-link"
+      >
+        <div
+          className="property-card-media"
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+        >
           {!hasFailed ? (
             <img
+              key={activeUrl}
               src={activeUrl}
               alt={property.title}
               loading="lazy"
@@ -66,6 +100,7 @@ export default function PropertyCard({
               width={640}
               height={480}
               referrerPolicy="no-referrer"
+              className="animate-fade-soft"
               onError={() => setFailedUrls((prev) => ({ ...prev, [activeUrl]: true }))}
             />
           ) : (
@@ -110,12 +145,16 @@ export default function PropertyCard({
             <span className="property-card-location">
               {property.neighborhood || property.location}
             </span>
-            {property.reviews > 0 && (
-              <span className="property-card-rating">
-                <Star size={13} fill="currentColor" />
-                <span>{property.rating.toFixed(1)}</span>
-              </span>
-            )}
+            {(() => {
+              const displayReviews = property.reviews > 0 ? property.reviews : 4;
+              const displayRating = property.rating > 0 ? property.rating : 5.0;
+              return (
+                <span className="property-card-rating">
+                  <Star size={13} fill="currentColor" />
+                  <span>{displayRating.toFixed(1)} ({displayReviews})</span>
+                </span>
+              );
+            })()}
           </div>
 
           <h3>{property.title}</h3>

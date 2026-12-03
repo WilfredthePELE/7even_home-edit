@@ -136,7 +136,7 @@ export default function HostCalendar() {
 
       {loading ? (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="animate-spin text-orange-500" size={32} />
+          <Loader2 className="animate-spin text-rose-900" size={32} />
         </div>
       ) : (
         <div className="bg-white rounded-2xl border border-gray-100 p-6">
@@ -155,7 +155,7 @@ export default function HostCalendar() {
 
           {/* Legend */}
           <div className="flex gap-4 mb-4 text-xs font-medium flex-wrap">
-            <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-orange-200 border border-orange-300" /> Booked</span>
+            <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-rose-200 border border-rose-300" /> Booked</span>
             <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-red-200 border border-red-300" /> Blocked</span>
             <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-green-200 border border-green-300" /> Selected to block</span>
           </div>
@@ -182,8 +182,8 @@ export default function HostCalendar() {
                   disabled={booked || blocked}
                   className={cn(
                     "aspect-square rounded-xl text-sm font-medium relative transition-all",
-                    isToday(d) && "ring-2 ring-orange-500",
-                    booked && "bg-orange-100 text-orange-700 border border-orange-200",
+                    isToday(d) && "ring-2 ring-rose-900",
+                    booked && "bg-rose-100 text-rose-900 border border-rose-200",
                     blocked && "bg-red-100 text-red-600 border border-red-200",
                     selected && "bg-green-100 text-green-700 border border-green-300",
                     !booked && !blocked && !selected && "hover:bg-gray-100 text-slate-700",
@@ -199,7 +199,7 @@ export default function HostCalendar() {
           {selectedProperty && (
             <div className="mt-6 pt-4 border-t border-gray-100 flex items-center gap-3">
               <Button variant="outline" onClick={() => { setBlockMode(!blockMode); setSelectedDates(new Set()); }}
-                className={cn("rounded-xl text-sm", blockMode && "bg-orange-50 border-orange-300 text-orange-700")}>
+                className={cn("rounded-xl text-sm", blockMode && "bg-rose-50 border-rose-300 text-rose-900")}>
                 {blockMode ? <Unlock size={14} className="mr-1" /> : <Lock size={14} className="mr-1" />}
                 {blockMode ? 'Cancel Block Mode' : 'Block Dates'}
               </Button>

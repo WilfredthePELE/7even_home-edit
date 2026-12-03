@@ -52,8 +52,8 @@ function LoginScreen({ onLogin }: { onLogin: (user: User) => void }) {
   return (
     <div className="min-h-screen bg-[#FBFBF9] flex items-center justify-center p-6">
       <div className="max-w-md w-full bg-white rounded-[3rem] p-12 shadow-2xl border border-gray-100">
-        <div className="w-20 h-20 bg-orange-100 rounded-3xl flex items-center justify-center mx-auto mb-8">
-          <LayoutDashboard className="text-orange-500" size={40} />
+        <div className="w-20 h-20 bg-rose-100 rounded-3xl flex items-center justify-center mx-auto mb-8">
+          <LayoutDashboard className="text-rose-900" size={40} />
         </div>
         <h1 className="text-3xl font-black uppercase tracking-tighter mb-4 text-center">Admin Access</h1>
         <p className="text-gray-500 font-medium mb-8 leading-relaxed text-center text-sm">
@@ -73,7 +73,7 @@ function LoginScreen({ onLogin }: { onLogin: (user: User) => void }) {
               type="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
-              className="h-14 rounded-xl border-2 border-gray-100 focus:border-orange-500 font-bold"
+              className="h-14 rounded-xl border-2 border-gray-100 focus:border-rose-900 font-bold"
               required
             />
           </div>
@@ -84,7 +84,7 @@ function LoginScreen({ onLogin }: { onLogin: (user: User) => void }) {
               value={password}
               onChange={e => setPassword(e.target.value)}
               placeholder="Enter admin password"
-              className="h-14 rounded-xl border-2 border-gray-100 focus:border-orange-500 font-bold"
+              className="h-14 rounded-xl border-2 border-gray-100 focus:border-rose-900 font-bold"
               required
             />
           </div>
@@ -264,7 +264,7 @@ export default function Admin() {
               setEditingId(null);
               if (!isAdding) resetForm();
             }}
-            className="h-16 px-10 bg-orange-500 hover:bg-orange-600 text-white font-black uppercase tracking-widest rounded-2xl transition-all shadow-xl shadow-orange-100 flex items-center gap-3"
+            className="h-16 px-10 bg-rose-900 hover:bg-rose-700 text-white font-black uppercase tracking-widest rounded-2xl transition-all shadow-xl shadow-rose-100 flex items-center gap-3"
           >
             {isAdding ? <XCircle size={20} /> : <Plus size={20} />}
             {isAdding ? 'Cancel Protocol' : 'New Listing'}
@@ -276,7 +276,7 @@ export default function Admin() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
             {[
               { label: 'Total Assets', value: properties.length, icon: <Building2 className="text-blue-500" />, bg: 'bg-blue-50' },
-              { label: 'Active Listings', value: properties.filter(p => p.status === 'Active').length, icon: <Users className="text-orange-500" />, bg: 'bg-orange-50' },
+              { label: 'Active Listings', value: properties.filter(p => p.status === 'Active').length, icon: <Users className="text-rose-900" />, bg: 'bg-rose-50' },
               { label: 'Draft Assets', value: properties.filter(p => p.status === 'Draft').length, icon: <TrendingUp className="text-green-500" />, bg: 'bg-green-50' },
             ].map((stat, i) => (
               <div key={i} className="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm flex items-center gap-6">
@@ -300,7 +300,7 @@ export default function Admin() {
               exit={{ opacity: 0, y: -30 }}
               className="bg-white rounded-[3rem] p-12 shadow-2xl border border-gray-100 mb-16"
             >
-              <h2 className="text-3xl font-black tracking-tighter uppercase mb-12 border-b-4 border-orange-500 inline-block pb-2">
+              <h2 className="text-3xl font-black tracking-tighter uppercase mb-12 border-b-4 border-rose-900 inline-block pb-2">
                 {editingId ? 'Modify Strategic Asset' : 'Register New Asset'}
               </h2>
 
@@ -313,7 +313,7 @@ export default function Admin() {
                       placeholder="e.g. Royal Port Harcourt Penthouse"
                       value={formData.title}
                       onChange={e => setFormData({ ...formData, title: e.target.value })}
-                      className="h-14 rounded-xl border-2 border-gray-100 focus:border-orange-500 focus:ring-0 transition-all font-bold"
+                      className="h-14 rounded-xl border-2 border-gray-100 focus:border-rose-900 focus:ring-0 transition-all font-bold"
                     />
                   </div>
 
@@ -325,7 +325,7 @@ export default function Admin() {
                         placeholder="e.g. Old GRA"
                         value={formData.neighborhood}
                         onChange={e => setFormData({ ...formData, neighborhood: e.target.value })}
-                        className="h-14 rounded-xl border-2 border-gray-100 focus:border-orange-500 focus:ring-0 transition-all font-bold"
+                        className="h-14 rounded-xl border-2 border-gray-100 focus:border-rose-900 focus:ring-0 transition-all font-bold"
                       />
                     </div>
                     <div className="space-y-2">
@@ -336,7 +336,7 @@ export default function Admin() {
                         placeholder="Price"
                         value={formData.price}
                         onChange={e => setFormData({ ...formData, price: Number(e.target.value) })}
-                        className="h-14 rounded-xl border-2 border-gray-100 focus:border-orange-500 focus:ring-0 transition-all font-bold"
+                        className="h-14 rounded-xl border-2 border-gray-100 focus:border-rose-900 focus:ring-0 transition-all font-bold"
                       />
                     </div>
                   </div>
@@ -344,7 +344,7 @@ export default function Admin() {
                   <div className="space-y-2">
                     <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 pl-2">Asset Type</label>
                     <select
-                      className="w-full h-14 rounded-xl border-2 border-gray-100 focus:border-orange-500 focus:ring-0 transition-all font-bold px-4 bg-white"
+                      className="w-full h-14 rounded-xl border-2 border-gray-100 focus:border-rose-900 focus:ring-0 transition-all font-bold px-4 bg-white"
                       value={formData.type}
                       onChange={e => setFormData({ ...formData, type: e.target.value as PropertyType })}
                     >
@@ -359,7 +359,7 @@ export default function Admin() {
                       Asset Status
                     </label>
                     <select
-                      className="w-full h-14 rounded-xl border-2 border-gray-100 focus:border-orange-500 focus:ring-0 transition-all font-bold px-4 bg-white"
+                      className="w-full h-14 rounded-xl border-2 border-gray-100 focus:border-rose-900 focus:ring-0 transition-all font-bold px-4 bg-white"
                       value={formData.status || 'Active'}
                       onChange={e => setFormData({ ...formData, status: e.target.value as any })}
                     >
@@ -377,7 +377,7 @@ export default function Admin() {
                       placeholder="e.g. Available Now or 2026-06-01"
                       value={formData.availableDate || ''}
                       onChange={e => setFormData({ ...formData, availableDate: e.target.value })}
-                      className="h-14 rounded-xl border-2 border-gray-100 focus:border-orange-500 focus:ring-0 transition-all font-bold"
+                      className="h-14 rounded-xl border-2 border-gray-100 focus:border-rose-900 focus:ring-0 transition-all font-bold"
                     />
                   </div>
 
@@ -389,7 +389,7 @@ export default function Admin() {
                       placeholder="Elite property description..."
                       value={formData.description}
                       onChange={e => setFormData({ ...formData, description: e.target.value })}
-                      className="rounded-xl border-2 border-gray-100 focus:border-orange-500 focus:ring-0 transition-all font-medium"
+                      className="rounded-xl border-2 border-gray-100 focus:border-rose-900 focus:ring-0 transition-all font-medium"
                     />
                   </div>
                 </div>
@@ -402,7 +402,7 @@ export default function Admin() {
                         type="number"
                         value={formData.beds}
                         onChange={e => setFormData({ ...formData, beds: Number(e.target.value) })}
-                        className="h-14 rounded-xl border-2 border-gray-100 focus:border-orange-500 transition-all font-bold text-center"
+                        className="h-14 rounded-xl border-2 border-gray-100 focus:border-rose-900 transition-all font-bold text-center"
                       />
                     </div>
                     <div className="space-y-2">
@@ -411,7 +411,7 @@ export default function Admin() {
                         type="number"
                         value={formData.baths}
                         onChange={e => setFormData({ ...formData, baths: Number(e.target.value) })}
-                        className="h-14 rounded-xl border-2 border-gray-100 focus:border-orange-500 transition-all font-bold text-center"
+                        className="h-14 rounded-xl border-2 border-gray-100 focus:border-rose-900 transition-all font-bold text-center"
                       />
                     </div>
                     <div className="space-y-2">
@@ -420,7 +420,7 @@ export default function Admin() {
                         type="number"
                         value={formData.sqft}
                         onChange={e => setFormData({ ...formData, sqft: Number(e.target.value) })}
-                        className="h-14 rounded-xl border-2 border-gray-100 focus:border-orange-500 transition-all font-bold text-center"
+                        className="h-14 rounded-xl border-2 border-gray-100 focus:border-rose-900 transition-all font-bold text-center"
                       />
                     </div>
                   </div>
@@ -443,7 +443,7 @@ export default function Admin() {
                               newImages[i] = e.target.value;
                               setFormData({ ...formData, images: newImages });
                             }}
-                            className="h-12 rounded-xl border-2 border-gray-100 focus:border-orange-500 transition-all text-sm font-bold flex-1"
+                            className="h-12 rounded-xl border-2 border-gray-100 focus:border-rose-900 transition-all text-sm font-bold flex-1"
                           />
                           <button
                             type="button"
@@ -460,14 +460,14 @@ export default function Admin() {
                       <button
                         type="button"
                         onClick={() => setFormData({ ...formData, images: [...(formData.images || []), ''] })}
-                        className="text-[10px] font-black uppercase tracking-widest text-orange-500 hover:text-orange-600"
+                        className="text-[10px] font-black uppercase tracking-widest text-rose-900 hover:text-rose-700"
                       >
                         + Add Image URL
                       </button>
                     </div>
 
                     {/* File upload */}
-                    <div className="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center hover:border-orange-400 transition-colors">
+                    <div className="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center hover:border-rose-700 transition-colors">
                       <input
                         ref={fileInputRef}
                         type="file"
@@ -483,7 +483,7 @@ export default function Admin() {
                         className="flex flex-col items-center gap-2 w-full"
                       >
                         {uploading ? (
-                          <Loader2 className="animate-spin text-orange-500" size={24} />
+                          <Loader2 className="animate-spin text-rose-900" size={24} />
                         ) : (
                           <Upload className="text-gray-400" size={24} />
                         )}
@@ -497,7 +497,7 @@ export default function Admin() {
                     {uploadedUrls.length > 0 && (
                       <div className="flex gap-2 flex-wrap mt-2">
                         {uploadedUrls.map((url, i) => (
-                          <div key={i} className="w-16 h-16 rounded-lg overflow-hidden border-2 border-orange-400">
+                          <div key={i} className="w-16 h-16 rounded-lg overflow-hidden border-2 border-rose-700">
                             <img src={url} alt={`Upload ${i + 1}`} className="w-full h-full object-cover" />
                           </div>
                         ))}
@@ -521,7 +521,7 @@ export default function Admin() {
                                 setFormData({ ...formData, amenities: (formData.amenities || []).filter(a => a !== amenity) });
                               }
                             }}
-                            className="w-5 h-5 rounded border-2 border-gray-200 text-orange-500 focus:ring-orange-500"
+                            className="w-5 h-5 rounded border-2 border-gray-200 text-rose-900 focus:ring-rose-900"
                           />
                           <span className="text-sm font-bold text-gray-600 group-hover:text-black transition-colors">{amenity}</span>
                         </label>
@@ -538,7 +538,7 @@ export default function Admin() {
                         step="any"
                         value={formData.coordinates?.lat || 4.8156}
                         onChange={e => setFormData({ ...formData, coordinates: { ...formData.coordinates!, lat: Number(e.target.value) } })}
-                        className="h-14 rounded-xl border-2 border-gray-100 focus:border-orange-500 transition-all font-bold text-center"
+                        className="h-14 rounded-xl border-2 border-gray-100 focus:border-rose-900 transition-all font-bold text-center"
                       />
                     </div>
                     <div className="space-y-2">
@@ -548,7 +548,7 @@ export default function Admin() {
                         step="any"
                         value={formData.coordinates?.lng || 7.0498}
                         onChange={e => setFormData({ ...formData, coordinates: { ...formData.coordinates!, lng: Number(e.target.value) } })}
-                        className="h-14 rounded-xl border-2 border-gray-100 focus:border-orange-500 transition-all font-bold text-center"
+                        className="h-14 rounded-xl border-2 border-gray-100 focus:border-rose-900 transition-all font-bold text-center"
                       />
                     </div>
                   </div>
@@ -585,7 +585,7 @@ export default function Admin() {
                         </div>
                         <div className="space-y-1">
                           <h4 className="text-xl font-black uppercase tracking-tight">{prop.title}</h4>
-                          <p className="text-[10px] font-black uppercase tracking-widest text-orange-500">{prop.neighborhood} — {prop.type}</p>
+                          <p className="text-[10px] font-black uppercase tracking-widest text-rose-900">{prop.neighborhood} — {prop.type}</p>
                           <p className="text-2xl font-black tracking-tighter">{formatCurrency(prop.price)} <span className="text-xs text-gray-400 font-medium">/ year</span></p>
                         </div>
                       </div>

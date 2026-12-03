@@ -54,7 +54,7 @@ export default function HostMessages() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="animate-spin text-orange-500" size={32} />
+        <Loader2 className="animate-spin text-rose-900" size={32} />
       </div>
     );
   }
@@ -80,7 +80,7 @@ export default function HostMessages() {
             conversations.map((c: any) => (
               <button key={c.id} onClick={() => openConversation(c.id)}
                 className={cn("w-full text-left p-4 hover:bg-gray-50 transition-colors border-b border-gray-50",
-                  activeConv === c.id && "bg-orange-50 border-l-2 border-l-orange-500")}>
+                  activeConv === c.id && "bg-rose-50 border-l-2 border-l-rose-900")}>
                 <p className="font-semibold text-sm text-slate-900 truncate">{c.subject || 'Conversation'}</p>
                 <p className="text-xs text-gray-400 mt-1 truncate">{c.last_message || 'No messages'}</p>
               </button>
@@ -101,8 +101,8 @@ export default function HostMessages() {
               <button onClick={() => setView('list')} className="sm:hidden p-1 rounded-lg hover:bg-gray-100">
                 <ArrowLeft size={18} className="text-gray-500" />
               </button>
-              <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
-                <UserCircle size={18} className="text-orange-600" />
+              <div className="w-8 h-8 bg-rose-100 rounded-full flex items-center justify-center">
+                <UserCircle size={18} className="text-rose-900" />
               </div>
               <p className="font-bold text-sm text-slate-900">{conversations.find(c => c.id === activeConv)?.subject || 'Chat'}</p>
             </div>
@@ -114,9 +114,9 @@ export default function HostMessages() {
                 return (
                   <div key={m.id} className={cn("flex", isMe ? "justify-end" : "justify-start")}>
                     <div className={cn("max-w-[75%] px-4 py-2.5 rounded-2xl text-sm",
-                      isMe ? "bg-orange-500 text-white rounded-br-md" : "bg-gray-100 text-slate-800 rounded-bl-md")}>
+                      isMe ? "bg-rose-900 text-white rounded-br-md" : "bg-gray-100 text-slate-800 rounded-bl-md")}>
                       {m.content}
-                      <p className={cn("text-xs mt-1", isMe ? "text-orange-100" : "text-gray-400")}>
+                      <p className={cn("text-xs mt-1", isMe ? "text-rose-100" : "text-gray-400")}>
                         {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
@@ -132,7 +132,7 @@ export default function HostMessages() {
                 placeholder="Type a message..." className="flex-1 h-11 rounded-xl border-gray-200"
                 onKeyDown={e => e.key === 'Enter' && !e.shiftKey && sendMessage()} />
               <Button type="submit" disabled={sending || !newMsg.trim()}
-                className="bg-orange-500 hover:bg-orange-600 text-white rounded-xl px-4">
+                className="bg-[#7B1E32] hover:bg-[#9B2C44] text-white rounded-xl px-4">
                 {sending ? <Loader2 className="animate-spin" size={18} /> : <Send size={18} />}
               </Button>
             </form>
