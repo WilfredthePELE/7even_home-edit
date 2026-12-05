@@ -108,8 +108,8 @@ export default function PropertyManagement() {
                     </TableCell>
                     <TableCell>
                        <div>
-                          <p className="text-sm font-bold text-slate-900">${prop.price.toLocaleString()}</p>
-                          <p className="text-[10px] text-slate-400 font-bold uppercase">per month</p>
+                          <p className="text-sm font-bold text-slate-900">₦{prop.price.toLocaleString()}</p>
+                          <p className="text-[10px] text-slate-400 font-bold uppercase">per day</p>
                        </div>
                     </TableCell>
                     <TableCell>

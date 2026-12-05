@@ -1,245 +1,124 @@
 /**
- * SevenSplash — Exact animation from 7-splash-screen project
- * SVG-based drawing animation with neon glow, dual-rise mode
+ * SevenSplash — Minimal sculptural "7" & circle brand reveal
  */
 import { useEffect, useState } from 'react';
-
-const SEVEN_GEOMETRY = {
-  viewBox: '0 0 800 800',
-  closedPath: 'M 160 110 L 640 110 L 640 240 L 435 690 L 245 690 L 465 225 L 305 225 L 305 300 L 160 300 Z',
-  rightBranchPath: 'M 340 690 L 435 690 L 640 240 L 640 110 L 400 110',
-  leftBranchPath: 'M 340 690 L 245 690 L 465 225 L 305 225 L 305 300 L 160 300 L 160 110 L 400 110',
-};
+import { motion, AnimatePresence } from 'motion/react';
 
 export default function SevenSplash({ onFinish }: { onFinish?: () => void }) {
   const [visible, setVisible] = useState(true);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setVisible(false);
-      onFinish?.();
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, [onFinish]);
+  const dismiss = () => {
+    setVisible(false);
+  };
 
-  if (!visible) return null;
+  useEffect(() => {
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const holdMs = reducedMotion ? 350 : 1550;
+
+    const timer = window.setTimeout(() => {
+      setVisible(false);
+    }, holdMs);
+
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 99999,
-        background: '#fff',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontFamily: "'Plus Jakarta Sans', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-        transition: 'opacity 0.5s ease-out',
-      }}
-    >
-      <style>{`
-        @keyframes strokeDrawPath {
-          0% { stroke-dashoffset: 1000; opacity: 0; }
-          6% { opacity: 1; }
-          65% { stroke-dashoffset: 0; opacity: 1; }
-          85% { stroke-dashoffset: 0; opacity: 1; }
-          96% { stroke-dashoffset: 0; opacity: 0; }
-          100% { stroke-dashoffset: 1000; opacity: 0; }
-        }
-        @keyframes pulseFlash {
-          0%, 63% { opacity: 0; transform: scale(0.6); }
-          68% { opacity: 0.95; transform: scale(1.4); }
-          78% { opacity: 0; transform: scale(2.2); }
-          100% { opacity: 0; }
-        }
-        @keyframes ambientPulse {
-          0%, 100% { opacity: 0.03; }
-          50% { opacity: 0.12; }
-        }
-      `}</style>
-
-      <div style={{ width: 280, height: 280, position: 'relative' }}>
-        <svg
-          viewBox={SEVEN_GEOMETRY.viewBox}
-          style={{ width: '100%', height: '100%', overflow: 'visible' }}
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <linearGradient id="sevenGradient" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stopColor="#7B1E32" />
-              <stop offset="35%" stopColor="#9B2C44" />
-              <stop offset="70%" stopColor="#D88A99" />
-              <stop offset="100%" stopColor="#E2A3AF" />
-            </linearGradient>
-
-            <filter id="neonGlow" x="-25%" y="-25%" width="150%" height="150%">
-              <feGaussianBlur stdDeviation="3.5" result="blur1" />
-              <feGaussianBlur stdDeviation="8" result="blur2" />
-              <feMerge>
-                <feMergeNode in="blur2" opacity="0.25" />
-                <feMergeNode in="blur1" opacity="0.5" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-
-            <filter id="sparkGlow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="3.5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-
-          {/* Ghost guide */}
-          <path
-            d={SEVEN_GEOMETRY.closedPath}
-            fill="none"
-            stroke="#9B2C44"
-            strokeWidth={4}
-            strokeLinejoin="miter"
-            strokeMiterlimit="6"
-            opacity="0.05"
-          />
-
-          {/* Dual-rise group */}
-          <g filter="url(#neonGlow)">
-            {/* Glow underlayer - right */}
-            <path
-              d={SEVEN_GEOMETRY.rightBranchPath}
-              pathLength="1000"
-              fill="none"
-              stroke="url(#sevenGradient)"
-              strokeWidth={9}
-              strokeLinecap="round"
-              strokeLinejoin="miter"
-              strokeMiterlimit="6"
-              opacity="0.22"
-              style={{
-                strokeDasharray: '1000',
-                animation: 'strokeDrawPath 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite',
-              }}
-            />
-
-            {/* Glow underlayer - left */}
-            <path
-              d={SEVEN_GEOMETRY.leftBranchPath}
-              pathLength="1000"
-              fill="none"
-              stroke="url(#sevenGradient)"
-              strokeWidth={9}
-              strokeLinecap="round"
-              strokeLinejoin="miter"
-              strokeMiterlimit="6"
-              opacity="0.22"
-              style={{
-                strokeDasharray: '1000',
-                animation: 'strokeDrawPath 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite',
-              }}
-            />
-
-            {/* Crisp foreground - right */}
-            <path
-              d={SEVEN_GEOMETRY.rightBranchPath}
-              pathLength="1000"
-              fill="none"
-              stroke="url(#sevenGradient)"
-              strokeWidth={6}
-              strokeLinecap="round"
-              strokeLinejoin="miter"
-              strokeMiterlimit="6"
-              style={{
-                strokeDasharray: '1000',
-                animation: 'strokeDrawPath 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite',
-              }}
-            />
-
-            {/* Crisp foreground - left */}
-            <path
-              d={SEVEN_GEOMETRY.leftBranchPath}
-              pathLength="1000"
-              fill="none"
-              stroke="url(#sevenGradient)"
-              strokeWidth={6}
-              strokeLinecap="round"
-              strokeLinejoin="miter"
-              strokeMiterlimit="6"
-              style={{
-                strokeDasharray: '1000',
-                animation: 'strokeDrawPath 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite',
-              }}
-            />
-
-            {/* Convergence flash */}
-            <circle
-              cx="400"
-              cy="110"
-              r="8"
-              fill="#FFD54F"
-              filter="url(#sparkGlow)"
-              style={{
-                transformOrigin: '400px 110px',
-                animation: 'pulseFlash 2.5s ease-out infinite',
-              }}
-            />
-          </g>
-
-          {/* Ambient fill */}
-          <path
-            d={SEVEN_GEOMETRY.closedPath}
-            fill="url(#sevenGradient)"
-            style={{
-              animation: 'ambientPulse 2.5s ease-in-out infinite',
-            }}
-          />
-        </svg>
-      </div>
-
-      {/* Status text */}
-      <div
-        style={{
-          marginTop: 24,
-          fontSize: 11,
-          fontWeight: 600,
-          letterSpacing: '0.25em',
-          textTransform: 'uppercase',
-          color: '#999',
-        }}
-      >
-        Loading 7even Homes
-      </div>
-
-      {/* Progress bar */}
-      <div
-        style={{
-          marginTop: 16,
-          width: 200,
-          height: 3,
-          background: '#f0f0f0',
-          borderRadius: 2,
-          overflow: 'hidden',
-        }}
-      >
-        <div
+    <AnimatePresence onExitComplete={() => onFinish?.()}>
+      {visible && (
+        <motion.div
+          key="seven-splash-overlay"
+          role="status"
+          aria-label="Loading 7even Homes"
+          onClick={dismiss}
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, scale: 1.015 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-[99999] flex items-center justify-center overflow-hidden select-none cursor-pointer bg-[#140409]"
           style={{
-            height: '100%',
-            background: 'linear-gradient(to right, #7B1E32, #D88A99)',
-            borderRadius: 2,
-            animation: 'progress 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite',
+            backgroundImage:
+              'radial-gradient(circle at 50% 45%, rgba(123, 30, 50, 0.42) 0%, rgba(36, 8, 17, 0.92) 48%, #0C0306 100%)',
           }}
-        />
-      </div>
+        >
+          <div className="relative w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center">
+            {/* Precision Circle */}
+            <motion.svg
+              viewBox="0 0 160 160"
+              className="absolute inset-0 w-full h-full"
+              aria-hidden="true"
+              initial={{ rotate: -24, opacity: 0 }}
+              animate={{ rotate: 0, opacity: 1 }}
+              transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <defs>
+                <linearGradient id="splashChampagne" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#F5DEB3" />
+                  <stop offset="55%" stopColor="#D89D6A" />
+                  <stop offset="100%" stopColor="#9B2C44" />
+                </linearGradient>
+              </defs>
+              <motion.circle
+                cx="80"
+                cy="80"
+                r="72"
+                fill="none"
+                stroke="url(#splashChampagne)"
+                strokeWidth="1.5"
+                strokeDasharray="452"
+                initial={{ strokeDashoffset: 452 }}
+                animate={{ strokeDashoffset: 0 }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                opacity="0.85"
+              />
+              <circle
+                cx="80"
+                cy="80"
+                r="62"
+                fill="none"
+                stroke="#E6C48A"
+                strokeWidth="0.65"
+                strokeDasharray="3 6"
+                opacity="0.35"
+              />
+            </motion.svg>
 
-      <style>{`
-        @keyframes progress {
-          0% { width: 0%; }
-          65% { width: 100%; }
-          85% { width: 100%; }
-          100% { width: 0%; }
-        }
-      `}</style>
-    </div>
+            {/* Sculptural "7" */}
+            <svg
+              viewBox="0 0 120 120"
+              className="relative w-20 h-20 sm:w-24 sm:h-24"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="sevenStrokeGrad" x1="0" y1="1" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#C98B98" />
+                  <stop offset="50%" stopColor="#F7E7CE" />
+                  <stop offset="100%" stopColor="#FFFFFF" />
+                </linearGradient>
+              </defs>
+              <motion.path
+                d="M 28 28 L 88 28 L 88 41 L 57 96 L 40 96 L 70 41 L 28 41 Z"
+                fill="url(#sevenStrokeGrad)"
+                initial={{ opacity: 0, scale: 0.88 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.65, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              />
+              <motion.path
+                d="M 28 28 L 88 28 L 88 41 L 57 96 L 40 96 L 70 41 L 28 41 Z"
+                fill="none"
+                stroke="#F5DEB3"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+                strokeDasharray="340"
+                initial={{ strokeDashoffset: 340, opacity: 1 }}
+                animate={{ strokeDashoffset: 0, opacity: 0.35 }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </svg>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

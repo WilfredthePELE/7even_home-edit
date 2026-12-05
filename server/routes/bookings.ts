@@ -27,7 +27,7 @@ const VALID_STATUS_TRANSITIONS: Record<string, string[]> = {
   completed: [],
   cancelled: [],
 };
-const MAX_TENURE_MONTHS = 60;
+const MAX_TENURE_DAYS = 365;
 
 function formatBooking(row: any) {
   if (!row) return null;
@@ -38,6 +38,7 @@ function formatBooking(row: any) {
     checkInDate: row.check_in_date,
     checkOutDate: row.check_out_date,
     tenureMonths: row.tenure_months,
+    tenureDays: row.tenure_months,
     status: row.status,
     totalAmount: row.total_amount,
     paymentMethod: row.payment_method,
@@ -98,14 +99,15 @@ router.get('/:id', requireAuth, async (req: Request, res: Response) => {
 // POST /api/bookings
 router.post('/', requireAuth, async (req: Request, res: Response) => {
   try {
-    const { property_id, check_in_date, tenure_months, payment_method } = req.body;
+    const { property_id, check_in_date, days, tenure_days, tenure_months, payment_method } = req.body;
 
     const property = await findPropertyById.get(property_id) as any;
     if (!property) { res.status(400).json({ error: 'Property not found' }); return; }
 
-    const tenure = parseInt(tenure_months) || 1;
-    if (tenure < 1 || tenure > MAX_TENURE_MONTHS) {
-      res.status(400).json({ error: `Tenure must be between 1 and ${MAX_TENURE_MONTHS} months` }); return;
+    const rawDuration = days ?? tenure_days ?? tenure_months;
+    const tenure = parseInt(rawDuration) || 1;
+    if (tenure < 1 || tenure > MAX_TENURE_DAYS) {
+      res.status(400).json({ error: `Stay duration must be between 1 and ${MAX_TENURE_DAYS} days` }); return;
     }
 
     const total_amount = property.price * tenure;
@@ -114,7 +116,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     const id = uuidv4();
     const checkIn = check_in_date || new Date().toISOString().split('T')[0];
     const checkOut = new Date(checkIn);
-    checkOut.setMonth(checkOut.getMonth() + tenure);
+    checkOut.setUTCDate(checkOut.getUTCDate() + tenure);
     const check_out_date = checkOut.toISOString().split('T')[0];
 
     await insertBooking({
@@ -151,7 +153,7 @@ router.patch('/:id', requireAuth, async (req: Request, res: Response) => {
       res.status(403).json({ error: 'Access denied' }); return;
     }
 
-    const { status, payment_status, tenure_months } = req.body;
+    const { status, payment_status, days, tenure_days, tenure_months } = req.body;
 
     if (status) {
       if (['confirmed', 'completed'].includes(status) && req.user!.role !== 'admin') {
@@ -166,15 +168,16 @@ router.patch('/:id', requireAuth, async (req: Request, res: Response) => {
       }
     }
 
-    const newTenure = tenure_months !== undefined ? parseInt(tenure_months) : booking.tenure_months;
-    if (newTenure < 1 || newTenure > MAX_TENURE_MONTHS) {
-      res.status(400).json({ error: `Tenure must be between 1 and ${MAX_TENURE_MONTHS} months` }); return;
+    const requestedTenure = days ?? tenure_days ?? tenure_months;
+    const newTenure = requestedTenure !== undefined ? parseInt(requestedTenure) : booking.tenure_months;
+    if (newTenure < 1 || newTenure > MAX_TENURE_DAYS) {
+      res.status(400).json({ error: `Stay duration must be between 1 and ${MAX_TENURE_DAYS} days` }); return;
     }
 
     let check_out_date = booking.check_out_date;
-    if (tenure_months !== undefined && tenure_months !== booking.tenure_months) {
+    if (requestedTenure !== undefined && newTenure !== booking.tenure_months) {
       const checkIn = new Date(booking.check_in_date);
-      checkIn.setMonth(checkIn.getMonth() + newTenure);
+      checkIn.setUTCDate(checkIn.getUTCDate() + newTenure);
       check_out_date = checkIn.toISOString().split('T')[0];
     }
 

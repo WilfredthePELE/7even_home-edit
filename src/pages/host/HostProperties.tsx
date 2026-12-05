@@ -170,7 +170,7 @@ export default function HostProperties() {
                   <MapPin size={13} /> {prop.location}
                 </p>
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-50">
-                  <p className="text-lg font-bold text-rose-900">{formatCurrency(prop.price)}<span className="text-xs font-normal text-gray-400">/month</span></p>
+                  <p className="text-lg font-bold text-rose-900">{formatCurrency(prop.price)}<span className="text-xs font-normal text-gray-400">/day</span></p>
                   <div className="flex items-center gap-1 text-sm text-gray-500">
                     <Star size={14} className="text-amber-400" fill="#fbbf24" />
                     {prop.rating || '5.0'}

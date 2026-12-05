@@ -140,7 +140,7 @@ export default function AdminReviews() {
                       </Link>
                       <div className="flex items-center gap-3 mt-1 text-sm text-gray-500">
                         <span className="flex items-center gap-1"><MapPin size={14} /> {review.location || 'Unknown'}</span>
-                        <span className="flex items-center gap-1"><DollarSign size={14} /> ₦{Number(review.price || 0).toLocaleString()}/mo</span>
+                        <span className="flex items-center gap-1"><DollarSign size={14} /> ₦{Number(review.price || 0).toLocaleString()}/day</span>
                       </div>
                     </div>
                     <Badge className={cn("text-xs font-medium px-2.5 py-1", STATUS_BADGES[review.status] || 'bg-gray-100 text-gray-600')}>

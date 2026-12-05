@@ -30,6 +30,13 @@ export function parseLocalDate(dateStr?: string | null): Date | undefined {
   return parsed;
 }
 
+export function addDaysDateString(dateStr: string, days: number): string {
+  const start = parseLocalDate(dateStr);
+  if (!start || !Number.isInteger(days) || days < 1) return '';
+  const target = new Date(start.getFullYear(), start.getMonth(), start.getDate() + days);
+  return toLocalDateString(target);
+}
+
 export function addMonthsDateString(dateStr: string, months: number): string {
   const start = parseLocalDate(dateStr);
   if (!start || !Number.isInteger(months) || months < 1) return '';
@@ -55,7 +62,7 @@ function getTodayLocal(): Date {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate());
 }
 
-function useStayCalendarModifiers(checkInDate: string, months: number) {
+function useStayCalendarModifiers(checkInDate: string, days: number) {
   return useMemo(() => {
     const start = parseLocalDate(checkInDate);
     if (!start) {
@@ -66,7 +73,7 @@ function useStayCalendarModifiers(checkInDate: string, months: number) {
         modifiers: {},
       };
     }
-    const checkOutStr = addMonthsDateString(checkInDate, months);
+    const checkOutStr = addDaysDateString(checkInDate, days);
     const end = parseLocalDate(checkOutStr);
 
     const stayMiddle = (day: Date) => {
@@ -84,7 +91,7 @@ function useStayCalendarModifiers(checkInDate: string, months: number) {
         ...(end ? { stayEnd: end, stayMiddle } : {}),
       },
     };
-  }, [checkInDate, months]);
+  }, [checkInDate, days]);
 }
 
 const STAY_MODIFIER_CLASSES = {
@@ -98,7 +105,7 @@ const STAY_MODIFIER_CLASSES = {
 
 interface StayCalendarSectionProps {
   checkInDate: string;
-  months: number;
+  days: number;
   neighborhood?: string;
   onSelectDate: (dateStr: string) => void;
   onClearDates: () => void;
@@ -106,7 +113,7 @@ interface StayCalendarSectionProps {
 
 export function StayCalendarSection({
   checkInDate,
-  months,
+  days,
   neighborhood,
   onSelectDate,
   onClearDates,
@@ -115,7 +122,7 @@ export function StayCalendarSection({
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true
   );
   const today = useMemo(() => getTodayLocal(), []);
-  const { start, checkOutStr, modifiers } = useStayCalendarModifiers(checkInDate, months);
+  const { start, checkOutStr, modifiers } = useStayCalendarModifiers(checkInDate, days);
   const [visibleMonth, setVisibleMonth] = useState<Date>(() => start || today);
 
   useEffect(() => {
@@ -141,7 +148,7 @@ export function StayCalendarSection({
         <div>
           <h2 className="font-heading text-lg font-semibold text-[#0A0A0A]">
             {checkInDate
-              ? `${months} ${months === 1 ? 'month' : 'months'} in ${neighborhood || 'Port Harcourt'}`
+              ? `${days} ${days === 1 ? 'day' : 'days'} in ${neighborhood || 'Port Harcourt'}`
               : 'Select check-in date'}
           </h2>
           <p className="text-sm text-gray-600 mt-0.5 tabular-nums">{staySummary}</p>
@@ -188,7 +195,7 @@ export function StayCalendarSection({
             </span>
             <span className="inline-flex items-center gap-2">
               <span className="w-3 h-3 rounded-sm bg-[#FDF2F4] border border-[#F5D0D8] inline-block" aria-hidden="true" />
-              <span>Stay duration ({months} {months === 1 ? 'mo' : 'mos'})</span>
+              <span>Stay duration ({days} {days === 1 ? 'day' : 'days'})</span>
             </span>
             <span className="inline-flex items-center gap-2">
               <span className="w-3 h-3 rounded-sm bg-[#9B2C44] inline-block" aria-hidden="true" />
@@ -209,7 +216,7 @@ export function StayCalendarSection({
 interface CheckInDatePopoverProps {
   id?: string;
   value: string;
-  months: number;
+  days: number;
   disabled?: boolean;
   onChange: (dateStr: string) => void;
   onClear?: () => void;
@@ -219,7 +226,7 @@ interface CheckInDatePopoverProps {
 export function CheckInDatePopover({
   id,
   value,
-  months,
+  days,
   disabled,
   onChange,
   onClear,
@@ -227,7 +234,7 @@ export function CheckInDatePopover({
 }: CheckInDatePopoverProps) {
   const [open, setOpen] = useState(false);
   const today = useMemo(() => getTodayLocal(), []);
-  const { start, checkOutStr, modifiers } = useStayCalendarModifiers(value, months);
+  const { start, checkOutStr, modifiers } = useStayCalendarModifiers(value, days);
   const [visibleMonth, setVisibleMonth] = useState<Date>(() => start || today);
 
   useEffect(() => {

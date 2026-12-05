@@ -16,15 +16,15 @@ BEGIN
   start_date := p_check_in::date;
   IF start_date < (now() AT TIME ZONE 'Africa/Lagos')::date THEN RAISE EXCEPTION 'Check-in is in the past'; END IF;
   end_date := (start_date + make_interval(months => p_months))::date;
-  SELECT * INTO p FROM properties WHERE id=p_property_id;
+  SELECT * INTO p FROM properties WHERE id::text=p_property_id;
   IF NOT FOUND OR p.status NOT IN ('approved','Active') THEN RAISE EXCEPTION 'Property unavailable'; END IF;
   subtotal := p.price::numeric*p_months;
   total := subtotal + round(subtotal*.05,2)*2 + round(subtotal*.1,2) + 150000;
-  SELECT NOT EXISTS(SELECT 1 FROM bookings b WHERE b.property_id=p_property_id
+  SELECT NOT EXISTS(SELECT 1 FROM bookings b WHERE b.property_id::text=p_property_id
     AND b.status IN ('pending','confirmed','active')
     AND (b.status <> 'pending' OR b.payment_status='paid' OR b.hold_expires_at IS NULL OR b.hold_expires_at>now())
     AND b.check_in_date::date < end_date AND b.check_out_date::date > start_date)
-    AND NOT EXISTS(SELECT 1 FROM blocked_dates d WHERE d.property_id=p_property_id AND d.date::date>=start_date AND d.date::date<end_date)
+    AND NOT EXISTS(SELECT 1 FROM blocked_dates d WHERE d.property_id::text=p_property_id AND d.date::date>=start_date AND d.date::date<end_date)
     INTO available;
   RETURN jsonb_build_object('available',available,'checkIn',start_date,'checkOut',end_date,'months',p_months,'currency','NGN',
     'subtotal',subtotal,'fees',jsonb_build_object('legal',round(subtotal*.05,2),'agency',round(subtotal*.05,2),'caution',round(subtotal*.1,2),'service',150000),'total',total);
@@ -57,22 +57,23 @@ CREATE TRIGGER blocked_overlap_guard BEFORE INSERT OR UPDATE ON public.blocked_d
 
 CREATE OR REPLACE FUNCTION public.reserve_booking(p_user_id uuid,p_property_id text,p_check_in text,p_months integer,p_request_key text)
 RETURNS jsonb LANGUAGE plpgsql SET search_path=public AS $$
-DECLARE b public.bookings; q jsonb; owner_id uuid;
+DECLARE b public.bookings; p public.properties; q jsonb;
 BEGIN
   -- Serialize retries before checking their identity and dates.
   PERFORM pg_advisory_xact_lock(hashtextextended(p_user_id::text||':'||p_request_key,0));
   SELECT * INTO b FROM bookings WHERE user_id=p_user_id AND request_key=p_request_key;
   IF FOUND THEN
-    IF b.property_id<>p_property_id OR b.check_in_date<>p_check_in OR b.tenure_months<>p_months THEN RAISE EXCEPTION 'Request identifier reused'; END IF;
+    IF b.property_id::text<>p_property_id OR b.check_in_date<>p_check_in OR b.tenure_months<>p_months THEN RAISE EXCEPTION 'Request identifier reused'; END IF;
     RETURN to_jsonb(b);
   END IF;
-  SELECT created_by INTO owner_id FROM properties WHERE id=p_property_id FOR UPDATE;
+  SELECT * INTO p FROM properties WHERE id::text=p_property_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Property unavailable'; END IF;
   q:=booking_quote(p_property_id,p_check_in,p_months);
   IF NOT (q->>'available')::boolean THEN RAISE EXCEPTION 'Dates unavailable'; END IF;
   INSERT INTO bookings(id,user_id,property_id,check_in_date,check_out_date,tenure_months,status,total_amount,payment_method,payment_status,request_key,hold_expires_at)
-  VALUES(gen_random_uuid(),p_user_id,p_property_id,p_check_in,q->>'checkOut',p_months,'pending',(q->>'total')::numeric,'card','unpaid',p_request_key,now()+interval '35 minutes') RETURNING * INTO b;
-  IF owner_id IS NOT NULL THEN
-    INSERT INTO notifications(user_id,type,title,body,reference_type,reference_id) VALUES(owner_id,'booking_request','New reservation request','Payment is pending.','booking',b.id::text);
+  VALUES(gen_random_uuid(),p_user_id,p.id,p_check_in,q->>'checkOut',p_months,'pending',(q->>'total')::numeric,'card','unpaid',p_request_key,now()+interval '35 minutes') RETURNING * INTO b;
+  IF p.created_by IS NOT NULL THEN
+    INSERT INTO notifications(user_id,type,title,body,reference_type,reference_id) VALUES(p.created_by,'booking_request','New reservation request','Payment is pending.','booking',b.id::text);
   END IF;
   RETURN to_jsonb(b);
 END $$;

@@ -13,11 +13,11 @@ const ADMIN_PASSWORD='***';
 const PROPERTIES = [
   {
     id: '1', title: 'The Platinum Penthouse', neighborhood: 'Old GRA', location: 'Port Harcourt, NG',
-    price: 8500000, type: 'Apartment', status: 'Active', beds: 3, baths: 3.5, sqft: 3200, yearBuilt: 2023,
-    rating: 4.98, reviews: 42, lat: 4.8156, lng: 7.0123, availableDate: '2026-06-01',
+    price: 280000, type: 'Apartment', status: 'Active', beds: 3, baths: 3.5, sqft: 3200, yearBuilt: 2023,
+    rating: 4.98, reviews: 42, lat: 4.8156, lng: 7.0123, availableDate: 'Available Now',
     host: { name: 'Elena Vance', avatar: '', isSuperhost: true, duration: '4 years' },
-    amenities: ['Private Elevator', 'Climate-Controlled Wine Room', 'Panoramic City View', '24/7 Concierge', 'Integrated Smart Home'],
-    description: 'A bespoke architectural masterpiece within the heart of Old GRA.',
+    amenities: ['Private Elevator', 'Climate-Controlled Wine Room', 'Panoramic City View', '24/7 Guest Support', 'Integrated Smart Home'],
+    description: 'A bespoke shortlet penthouse within the heart of Old GRA, available for daily executive stays.',
     images: [
       '/images/ph-penthouse-living.jpg',
       '/images/ph-kitchen-dining.jpg',
@@ -28,11 +28,11 @@ const PROPERTIES = [
   },
   {
     id: '2', title: 'Riviera Lagoon Manor', neighborhood: 'Peter Odili', location: 'Port Harcourt, NG',
-    price: 15000000, type: 'Villa', status: 'Active', beds: 6, baths: 8, sqft: 8500, yearBuilt: 2021,
+    price: 450000, type: 'Villa', status: 'Active', beds: 6, baths: 8, sqft: 8500, yearBuilt: 2021,
     rating: 5, reviews: 12, lat: 4.8256, lng: 7.0423, availableDate: 'Available Now',
     host: { name: 'Jameson Locke', avatar: '', isSuperhost: true, duration: '8 years' },
     amenities: ['Waterfront Infinity Pool', 'State-of-the-art Cinema', 'Private Boat Jetty', 'Gourmet Kitchen', 'Detached Guest Pavilion'],
-    description: 'Commanding a premier position on the exclusive waterfront of Peter Odili Road.',
+    description: 'Commanding a premier position on the exclusive waterfront of Peter Odili Road, curated for daily shortlet getaways.',
     images: [
       '/images/ph-waterfront-villa.jpg',
       '/images/ph-courtyard-terrace.jpg',
@@ -41,11 +41,11 @@ const PROPERTIES = [
   },
   {
     id: '3', title: 'The Trans-Amadi Royal Assets', neighborhood: 'Trans Amadi', location: 'Port Harcourt, NG',
-    price: 12000000, type: 'Villa', status: 'Active', beds: 5, baths: 6, sqft: 5500, yearBuilt: 2020,
+    price: 340000, type: 'Villa', status: 'Active', beds: 5, baths: 6, sqft: 5500, yearBuilt: 2020,
     rating: 4.85, reviews: 8, lat: 4.8206, lng: 7.0223, availableDate: 'Available Now',
     host: { name: 'Chioma Okafor', avatar: '', isSuperhost: false, duration: '5 years' },
     amenities: ['Smart Home', 'Swimming Pool', 'Home Theater', 'Solar Power Backup', 'Electric Gate'],
-    description: 'A masterful fusion of traditional Nigerian architecture and modern luxury.',
+    description: 'A masterful fusion of Nigerian architecture and modern serviced comfort, bookable per day.',
     images: [
       '/images/ph-duplex-exterior.jpg',
       '/images/ph-penthouse-living.jpg',
@@ -54,11 +54,11 @@ const PROPERTIES = [
   },
   {
     id: '4', title: 'Gravity Heights Executive Suites', neighborhood: 'GRA Phase 2', location: 'Port Harcourt, NG',
-    price: 4500000, type: 'Apartment', status: 'Active', beds: 2, baths: 2, sqft: 1800, yearBuilt: 2022,
+    price: 145000, type: 'Apartment', status: 'Active', beds: 2, baths: 2, sqft: 1800, yearBuilt: 2022,
     rating: 4.9, reviews: 15, lat: 4.8056, lng: 7.0223, availableDate: 'Available Now',
     host: { name: 'Michael Chen', avatar: '', isSuperhost: true, duration: '5 years' },
     amenities: ['Rooftop Lounge', 'Fitness Center', 'Undercover Parking', 'Smart Lock Access', 'Biometric Security'],
-    description: 'Modern, minimalist living at its finest.',
+    description: 'Modern, minimalist daily shortlet suite in GRA Phase 2.',
     images: [
       '/images/ph-executive-apartment.jpg',
       '/images/ph-kitchen-dining.jpg',
@@ -70,11 +70,11 @@ const PROPERTIES = [
 const PROPERTIES2 = [
   {
     id: '5', title: 'The Orchard Heritage Villa', neighborhood: 'Woji', location: 'Port Harcourt, NG',
-    price: 9000000, type: 'Villa', status: 'Active', beds: 5, baths: 6, sqft: 6000, yearBuilt: 2018,
-    rating: 4.7, reviews: 10, lat: 4.8356, lng: 7.0623, availableDate: '2026-07-01',
+    price: 310000, type: 'Villa', status: 'Active', beds: 5, baths: 6, sqft: 6000, yearBuilt: 2018,
+    rating: 4.7, reviews: 10, lat: 4.8356, lng: 7.0623, availableDate: 'Available Now',
     host: { name: 'Jessica Alade', avatar: '', isSuperhost: false, duration: '3 years' },
     amenities: ['Private Orchard', 'Swimming Pool', 'Solar Power Backup', 'Basement Game Room', 'Staff Quarters'],
-    description: 'A lush escape in the established neighborhood of Woji.',
+    description: 'A lush serviced shortlet villa escape in the established neighborhood of Woji.',
     images: [
       '/images/ph-courtyard-terrace.jpg',
       '/images/ph-waterfront-villa.jpg',
@@ -83,11 +83,11 @@ const PROPERTIES2 = [
   },
   {
     id: '6', title: 'D-Line Metropolitan Lofts', neighborhood: 'D-Line', location: 'Port Harcourt, NG',
-    price: 2500000, type: 'Apartment', status: 'Active', beds: 1, baths: 1.5, sqft: 950, yearBuilt: 2024,
+    price: 95000, type: 'Apartment', status: 'Active', beds: 1, baths: 1.5, sqft: 950, yearBuilt: 2024,
     rating: 4.95, reviews: 5, lat: 4.7956, lng: 7.0123, availableDate: 'Available Now',
     host: { name: 'Marcus Graham', avatar: '', isSuperhost: true, duration: '1 year' },
     amenities: ['Industrial Aesthetic', 'High Ceilings', 'Exposed Brickwork', 'Fastest Fiber Optic', 'Community Shared Workspace'],
-    description: 'Authentic loft living in Port Harcourt.',
+    description: 'Authentic daily loft shortlet living in Port Harcourt.',
     images: [
       '/images/ph-modern-loft.jpg',
       '/images/ph-executive-apartment.jpg',
@@ -96,11 +96,11 @@ const PROPERTIES2 = [
   },
   {
     id: '7', title: 'Ada George Sanctuary House', neighborhood: 'Ada George', location: 'Port Harcourt, NG',
-    price: 5500000, type: 'House', status: 'Active', beds: 4, baths: 4, sqft: 3800, yearBuilt: 2019,
+    price: 185000, type: 'House', status: 'Active', beds: 4, baths: 4, sqft: 3800, yearBuilt: 2019,
     rating: 4.8, reviews: 18, lat: 4.8456, lng: 6.9823, availableDate: 'Available Now',
     host: { name: 'Angela Briggs', avatar: '', isSuperhost: false, duration: '6 years' },
     amenities: ['Large Backyard', 'Borehole with Purification', 'Prepaid Metering', 'Secured Cul-de-sac Location', 'Childrens Play Area'],
-    description: 'A family-centric home in the rapidly growing Ada George area.',
+    description: 'A family-centric daily shortlet home in the rapidly growing Ada George area.',
     images: [
       '/images/ph-duplex-exterior.jpg',
       '/images/ph-courtyard-terrace.jpg',
@@ -109,11 +109,11 @@ const PROPERTIES2 = [
   },
   {
     id: '8', title: 'The Brookstone Estate Villa', neighborhood: 'Golf Estate', location: 'Port Harcourt, NG',
-    price: 18000000, type: 'Villa', status: 'Active', beds: 7, baths: 9, sqft: 10000, yearBuilt: 2020,
-    rating: 4.9, reviews: 25, lat: 4.9306, lng: 7.0123, availableDate: '2026-08-01',
+    price: 480000, type: 'Villa', status: 'Active', beds: 7, baths: 9, sqft: 10000, yearBuilt: 2020,
+    rating: 4.9, reviews: 25, lat: 4.9306, lng: 7.0123, availableDate: 'Available Now',
     host: { name: 'David Obi', avatar: '', isSuperhost: true, duration: '10 years' },
     amenities: ['Private Helipad', 'Olympic Lap Pool', 'Tennis Court', 'Professional Gym', 'Underground Garage (8 Cars)'],
-    description: 'Our most exclusive asset. A level of luxury previously unseen in West Africa.',
+    description: 'Our most exclusive estate villa, available for luxury daily shortlets.',
     images: [
       '/images/ph-waterfront-villa.jpg',
       '/images/ph-penthouse-living.jpg',
@@ -122,11 +122,11 @@ const PROPERTIES2 = [
   },
   {
     id: '9', title: 'Rainbow Town Vista Apartment', neighborhood: 'Rainbow Town', location: 'Port Harcourt, NG',
-    price: 3800000, type: 'Apartment', status: 'Active', beds: 3, baths: 3, sqft: 2200, yearBuilt: 2020,
+    price: 130000, type: 'Apartment', status: 'Active', beds: 3, baths: 3, sqft: 2200, yearBuilt: 2020,
     rating: 4.65, reviews: 35, lat: 4.8356, lng: 7.0523, availableDate: 'Available Now',
     host: { name: 'Victor Kene', avatar: '', isSuperhost: false, duration: '4 years' },
     amenities: ['Basement Storage', 'Elevator', 'On-site Maintenance', 'Communal Garden', 'CCTV Monitoring'],
-    description: 'Strategic living in Rainbow Town. Great connectivity to the city center.',
+    description: 'Strategic daily shortlet living in Rainbow Town with fast city connectivity.',
     images: [
       '/images/ph-penthouse-living.jpg',
       '/images/ph-modern-loft.jpg',
@@ -135,11 +135,11 @@ const PROPERTIES2 = [
   },
   {
     id: '10', title: 'Eliozu Modern Residence', neighborhood: 'Eliozu', location: 'Port Harcourt, NG',
-    price: 4200000, type: 'House', status: 'Active', beds: 4, baths: 4, sqft: 3400, yearBuilt: 2022,
+    price: 165000, type: 'House', status: 'Active', beds: 4, baths: 4, sqft: 3400, yearBuilt: 2022,
     rating: 4.88, reviews: 12, lat: 4.8606, lng: 7.0223, availableDate: 'Available Now',
     host: { name: 'Patience Amadi', avatar: '', isSuperhost: true, duration: '7 years' },
     amenities: ['Modern Kitchen', 'Smart Lighting', 'Swimming Pool', '2-Car Garage', 'Electric Fencing'],
-    description: 'A sharp, modern residence in Eliozu. Finished to the highest standards.',
+    description: 'A sharp, modern daily shortlet residence in Eliozu.',
     images: [
       '/images/hero-bg.jpg',
       '/images/ph-duplex-exterior.jpg',
@@ -148,11 +148,11 @@ const PROPERTIES2 = [
   },
   {
     id: '11', title: 'The Agip Prime House', neighborhood: 'Agip', location: 'Port Harcourt, NG',
-    price: 6200000, type: 'House', status: 'Active', beds: 4, baths: 4, sqft: 3500, yearBuilt: 2021,
+    price: 195000, type: 'House', status: 'Active', beds: 4, baths: 4, sqft: 3500, yearBuilt: 2021,
     rating: 4.75, reviews: 9, lat: 4.8506, lng: 7.0323, availableDate: 'Available Now',
     host: { name: 'Samuel Peters', avatar: '', isSuperhost: false, duration: '3 years' },
     amenities: ['Modern Finishes', 'CCTV', 'Parking', 'Generator', 'Staff Quarters'],
-    description: 'A beautifully finished home in the Agip area.',
+    description: 'A beautifully finished daily shortlet home in the Agip area.',
     images: [
       '/images/ph-duplex-exterior.jpg',
       '/images/ph-kitchen-dining.jpg',
@@ -161,11 +161,11 @@ const PROPERTIES2 = [
   },
   {
     id: '12', title: 'Abuloma Waterfront Villa', neighborhood: 'Abuloma', location: 'Port Harcourt, NG',
-    price: 6800000, type: 'Villa', status: 'Active', beds: 5, baths: 5, sqft: 4500, yearBuilt: 2021,
+    price: 240000, type: 'Villa', status: 'Active', beds: 5, baths: 5, sqft: 4500, yearBuilt: 2021,
     rating: 4.6, reviews: 7, lat: 4.7856, lng: 7.0523, availableDate: 'Available Now',
     host: { name: 'Tariq Jack', avatar: '', isSuperhost: false, duration: '2 years' },
     amenities: ['Scenic River View', 'Expansive Deck', 'Outdoor Grill Area', 'Safe Harbor Access', '24/7 Security Patrol'],
-    description: 'Experience waterfront living in Abuloma.',
+    description: 'Experience waterfront daily shortlet living in Abuloma.',
     images: [
       '/images/ph-waterfront-villa.jpg',
       '/images/ph-courtyard-terrace.jpg',
@@ -249,12 +249,12 @@ async function seed() {
       for (let i = 0; i < 8; i++) {
         const prop = properties[i % properties.length];
         const user = users[i % users.length];
-        const tenure = [3, 6, 12][i % 3];
+        const tenure = [2, 3, 5, 7][i % 4];
         const status = statuses[i % statuses.length];
         const checkIn = new Date(now);
         checkIn.setDate(checkIn.getDate() + (i + 1) * 14);
         const checkOut = new Date(checkIn);
-        checkOut.setMonth(checkOut.getMonth() + tenure);
+        checkOut.setDate(checkOut.getDate() + tenure);
         const { error } = await supabase.from('bookings').insert({
           id: uuidv4(), user_id: user.id, property_id: prop.id,
           check_in_date: checkIn.toISOString().split('T')[0],
@@ -311,11 +311,11 @@ async function seed() {
   if (!hostPropCount) {
     const { data: hosts } = await supabase.from('users').select('id, email').eq('role', 'host');
     const hostProps = [
-      { title: 'Eagle Island Executive Suite', neighborhood: 'Eagle Island', price: 6500000, type: 'Apartment', beds: 3, baths: 3, sqft: 2400, status: 'Active' },
-      { title: 'Rumuokwuta Garden Residence', neighborhood: 'Rumuokwuta', price: 4200000, type: 'House', beds: 4, baths: 4, sqft: 3200, status: 'Active' },
-      { title: 'GRA Luxury Penthouse', neighborhood: 'GRA Phase 2', price: 9500000, type: 'Apartment', beds: 4, baths: 4.5, sqft: 4000, status: 'draft' },
-      { title: 'Waterlines Studio Loft', neighborhood: 'Waterlines', price: 1800000, type: 'Apartment', beds: 1, baths: 1, sqft: 750, status: 'Active' },
-      { title: 'Borokiri Beach Villa', neighborhood: 'Borokiri', price: 7800000, type: 'Villa', beds: 5, baths: 6, sqft: 5000, status: 'Active' },
+      { title: 'Eagle Island Executive Suite', neighborhood: 'Eagle Island', price: 155000, type: 'Apartment', beds: 3, baths: 3, sqft: 2400, status: 'Active' },
+      { title: 'Rumuokwuta Garden Residence', neighborhood: 'Rumuokwuta', price: 120000, type: 'House', beds: 4, baths: 4, sqft: 3200, status: 'Active' },
+      { title: 'GRA Luxury Penthouse', neighborhood: 'GRA Phase 2', price: 290000, type: 'Apartment', beds: 4, baths: 4.5, sqft: 4000, status: 'draft' },
+      { title: 'Waterlines Studio Loft', neighborhood: 'Waterlines', price: 85000, type: 'Apartment', beds: 1, baths: 1, sqft: 750, status: 'Active' },
+      { title: 'Borokiri Beach Villa', neighborhood: 'Borokiri', price: 225000, type: 'Villa', beds: 5, baths: 6, sqft: 5000, status: 'Active' },
     ];
     if (hosts) {
       for (let i = 0; i < hostProps.length; i++) {

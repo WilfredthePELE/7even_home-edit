@@ -191,8 +191,9 @@ export default function AdminPropertyForm() {
                 className="h-12 rounded-xl" />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-gray-500">Price (₦) *</label>
+              <label className="text-xs font-bold uppercase tracking-wider text-gray-500">Price per day (₦) *</label>
               <Input type="number" value={form.price || ''}
+                placeholder="e.g. 145000"
                 onChange={e => setForm({ ...form, price: Number(e.target.value) })}
                 className="h-12 rounded-xl" />
             </div>

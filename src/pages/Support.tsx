@@ -38,7 +38,7 @@ interface FaqItem {
 
 const TOPICS: { key: TopicKey; title: string; desc: string; icon: React.ComponentType<{ size?: number; className?: string }> }[] = [
   { key: 'bookings', title: 'Stays & Check-in', desc: 'Reservations, extensions & keys', icon: HelpCircle },
-  { key: 'payments', title: 'Payments & Refunds', desc: 'NGN totals, Stripe cards & receipts', icon: CreditCard },
+  { key: 'payments', title: 'Payments & Refunds', desc: 'NGN, USD & EUR pricing, Paystack & receipts', icon: CreditCard },
   { key: 'tours', title: '3D Walkthroughs', desc: 'Exploring rooms before you book', icon: Box },
   { key: 'hosting', title: 'Hosting & Security', desc: 'Listing homes & verified hosts', icon: ShieldCheck },
 ];
@@ -52,12 +52,12 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     topic: 'bookings',
     q: 'Can I modify or cancel an unpaid reservation?',
-    a: 'Yes. Unpaid reservations can be cancelled directly from your My Bookings dashboard at any time. For confirmed paid bookings, message our Port Harcourt concierge team below.',
+    a: 'Yes. Unpaid reservations can be cancelled directly from your My Bookings dashboard at any time. For confirmed paid bookings, message our Port Harcourt support team below.',
   },
   {
     topic: 'payments',
     q: 'Which payment methods are accepted?',
-    a: 'Card payments processed securely through Stripe are enabled at checkout, with transparent Naira pricing and full itemized booking breakdowns before confirmation.',
+    a: 'Card, bank transfer, and USSD payments processed securely through Paystack are enabled at checkout, with traditional NGN plans and optional USD or EUR display conversions.',
   },
   {
     topic: 'payments',

@@ -421,7 +421,7 @@ router.get('/bookings/export', async (req: Request, res: Response) => {
     if (error) throw error;
 
     // Build CSV
-    const headers = ['ID', 'Status', 'Amount', 'Payment', 'Tenure (Months)',
+    const headers = ['ID', 'Status', 'Amount', 'Payment', 'Stay Duration (Days)',
       'Check In', 'Check Out', 'Created', 'Property', 'Type', 'User', 'Email'];
     const csvRows = [headers.join(',')];
 
@@ -470,6 +470,7 @@ function formatBookingRow(row: any) {
     checkInDate: row.check_in_date,
     checkOutDate: row.check_out_date,
     tenureMonths: row.tenure_months,
+    tenureDays: row.tenure_months,
     status: row.status,
     totalAmount: row.total_amount,
     paymentMethod: row.payment_method,

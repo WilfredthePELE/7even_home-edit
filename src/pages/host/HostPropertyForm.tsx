@@ -202,8 +202,8 @@ export default function HostPropertyForm() {
     );
   }
 
-  const priceLabel = form.rentalType === 'shortlet' ? 'Price per day (₦)' : 'Price per month (₦)';
-  const priceUnit = form.rentalType === 'shortlet' ? '/day' : '/month';
+  const priceLabel = 'Price per day (₦)';
+  const priceUnit = '/day';
 
   return (
     <div className="max-w-3xl mx-auto px-4 pb-8">
@@ -219,10 +219,10 @@ export default function HostPropertyForm() {
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Pricing */}
         <div className="bg-white rounded-2xl border border-gray-100 p-6 space-y-4">
-          <h3 className="font-bold text-slate-900 flex items-center gap-2"><DollarSign size={18} /> Pricing (₦ Naira)</h3>
+          <h3 className="font-bold text-slate-900 flex items-center gap-2"><DollarSign size={18} /> Daily Shortlet Pricing (₦ Naira)</h3>
 
           <div>
-            <label className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 block">Rental Type</label>
+            <label className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 block">Stay Type</label>
             <div className="flex gap-3">
               <button
                 type="button"
@@ -246,7 +246,7 @@ export default function HostPropertyForm() {
                     : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
                 )}
               >
-                Long-term <span className="text-xs">(per month)</span>
+                Extended Stay <span className="text-xs">(per day)</span>
               </button>
             </div>
           </div>
@@ -259,7 +259,7 @@ export default function HostPropertyForm() {
                 type="number"
                 value={form.price || ''}
                 onChange={e => update('price', Number(e.target.value))}
-                placeholder={form.rentalType === 'shortlet' ? 'e.g. 15000' : 'e.g. 250000'}
+                placeholder={form.rentalType === 'shortlet' ? 'e.g. 95000' : 'e.g. 145000'}
                 min={0}
                 className="w-full h-11 rounded-xl border border-gray-200 pl-10 pr-4 text-sm focus:ring-2 focus:ring-rose-900 focus:border-rose-900"
               />

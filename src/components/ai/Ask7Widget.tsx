@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Send,
+  ArrowUp,
   X,
   ChevronRight,
   Home,
@@ -18,12 +18,13 @@ import {
   Wallet,
   Volume2,
   VolumeX,
-  RotateCcw,
+  SquarePen,
   ArrowUpRight,
 } from 'lucide-react';
 import { api, type User as AppUser } from '@/services/api';
 import { cn } from '@/lib/utils';
 import { cleanMarkdown, cleanForVoice } from '@/utils/text';
+import { formatCurrency, useCurrency } from '@/lib/utils/currency';
 
 interface Msg {
   role: 'user' | 'assistant';
@@ -45,26 +46,26 @@ const QUICK_PROMPTS = [
   {
     icon: MapPin,
     label: 'Old GRA Stays',
-    caption: 'Quiet luxury suites',
+    caption: 'Quiet luxury suites in Old GRA',
     prompt: 'Properties in Old GRA',
   },
   {
     icon: Building2,
     label: 'Apartments',
-    caption: 'Modern residences',
+    caption: 'Modern residences in Port Harcourt',
     prompt: 'Show me apartments in Port Harcourt',
   },
   {
     icon: Castle,
     label: 'Villas',
-    caption: 'Spacious homes',
+    caption: 'Spacious homes for groups',
     prompt: 'Show me villas in Port Harcourt',
   },
   {
     icon: Wallet,
-    label: 'Under ₦5M',
-    caption: 'Smart value picks',
-    prompt: 'Properties under 5 million',
+    label: 'Under ₦200k/day',
+    caption: 'Smart daily value stays',
+    prompt: 'Properties under 200k per day',
   },
 ];
 
@@ -73,17 +74,8 @@ const FOLLOWUP_CHIPS = [
   { label: 'Woji', prompt: 'Properties in Woji' },
   { label: 'Trans Amadi', prompt: 'Properties in Trans Amadi' },
   { label: 'Villas', prompt: 'Show me villas in Port Harcourt' },
-  { label: 'Under ₦5M', prompt: 'Properties under 5 million' },
+  { label: 'Under ₦200k/day', prompt: 'Properties under 200k per day' },
 ];
-
-function buildWelcomeMessage(firstName: string): Msg {
-  return {
-    role: 'assistant',
-    content: firstName
-      ? `Hi ${firstName}, I'm Ask 7 AI. Tell me your preferred Port Harcourt area, property style, or budget and I'll find matching residences.`
-      : "I'm Ask 7 AI. Tell me your preferred Port Harcourt area, property style, or budget and I'll find matching residences.",
-  };
-}
 
 function getFirstName(user: AppUser | null): string {
   const raw = user?.full_name?.trim() || user?.email?.split('@')[0] || '';
@@ -107,25 +99,31 @@ function stripPropertyMarkers(content: string): string {
 }
 
 export default function Ask7Widget() {
+  useCurrency();
   const [user, setUser] = useState<AppUser | null>(() => api.getStoredUser());
   const firstName = getFirstName(user);
 
   const [open, setOpen] = useState(false);
   const [stage, setStage] = useState<'splash' | 'chat'>('splash');
-  const [messages, setMessages] = useState<Msg[]>(() => [buildWelcomeMessage(getFirstName(api.getStoredUser()))]);
+  const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [catalogMap, setCatalogMap] = useState<Record<string, PropertyPreview>>({});
-  const [viewportRect, setViewportRect] = useState<{ top: number; height: number } | null>(null);
+  const [viewportRect, setViewportRect] = useState<{
+    top: number;
+    left: number;
+    width: number;
+    height: number;
+  } | null>(null);
   const streamRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const catalogLoadedRef = useRef(false);
 
   // Keep user synced with auth changes
   useEffect(() => {
     const syncUser = () => {
-      const next = api.getStoredUser();
-      setUser(next);
+      setUser(api.getStoredUser());
     };
     window.addEventListener('7even-auth', syncUser);
     if (api.isLoggedIn()) {
@@ -134,17 +132,7 @@ export default function Ask7Widget() {
     return () => window.removeEventListener('7even-auth', syncUser);
   }, []);
 
-  // Keep initial welcome message greeting synced if no user interaction happened yet
-  useEffect(() => {
-    setMessages((prev) => {
-      if (prev.length === 1 && prev[0].role === 'assistant') {
-        return [buildWelcomeMessage(firstName)];
-      }
-      return prev;
-    });
-  }, [firstName]);
-
-  // Splash timer + viewport height sync + scroll lock + Escape key handling
+  // Splash timer + exact viewport height sync + scroll lock + Escape key handling
   useEffect(() => {
     if (!open) {
       setViewportRect(null);
@@ -164,18 +152,29 @@ export default function Ask7Widget() {
         setViewportRect(null);
         return;
       }
+      const keyboardOrOffsetActive =
+        vv.height < window.innerHeight - 60 || vv.offsetTop > 1 || vv.offsetLeft > 1;
+      if (!keyboardOrOffsetActive) {
+        setViewportRect(null);
+        return;
+      }
       setViewportRect({
         top: Math.max(0, Math.round(vv.offsetTop)),
+        left: Math.max(0, Math.round(vv.offsetLeft)),
+        width: Math.max(240, Math.round(vv.width)),
         height: Math.max(260, Math.round(vv.height)),
       });
     };
     syncViewport();
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', syncViewport);
     window.visualViewport?.addEventListener('resize', syncViewport);
     window.visualViewport?.addEventListener('scroll', syncViewport);
 
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const splashTimer = window.setTimeout(() => {
       setStage('chat');
-    }, 1500);
+    }, reducedMotion ? 400 : 1500);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
@@ -185,6 +184,8 @@ export default function Ask7Widget() {
     return () => {
       window.clearTimeout(splashTimer);
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
       window.visualViewport?.removeEventListener('resize', syncViewport);
       window.visualViewport?.removeEventListener('scroll', syncViewport);
       document.documentElement.style.overflow = prevHtmlOverflow;
@@ -193,10 +194,10 @@ export default function Ask7Widget() {
   }, [open]);
 
   useEffect(() => {
-    if (stage === 'chat' && streamRef.current) {
+    if (open && stage === 'chat' && streamRef.current) {
       streamRef.current.scrollTop = streamRef.current.scrollHeight;
     }
-  }, [messages, stage, loading, viewportRect]);
+  }, [messages, open, stage, loading, viewportRect]);
 
   useEffect(() => {
     if (!open || catalogLoadedRef.current) return;
@@ -261,8 +262,9 @@ export default function Ask7Widget() {
 
   const resetChat = () => {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    setMessages([buildWelcomeMessage(firstName)]);
+    setMessages([]);
     setInput('');
+    inputRef.current?.focus();
   };
 
   const send = async (override?: string) => {
@@ -270,17 +272,15 @@ export default function Ask7Widget() {
     if (!text || loading) return;
     setInput('');
     const userMsg: Msg = { role: 'user', content: text };
-    const priorUserHistory = messages.slice(1);
+    const historyToSend = [...messages, userMsg].map((m) => ({
+      role: m.role,
+      content: m.content,
+    }));
     setMessages((prev) => [...prev, userMsg]);
     setLoading(true);
 
     try {
-      const { reply } = await api.aiChat(
-        [...priorUserHistory, userMsg].map((m) => ({
-          role: m.role,
-          content: m.content,
-        }))
-      );
+      const { reply } = await api.aiChat(historyToSend);
       const ids = extractPropertyIds(reply);
       if (ids.length > 0) hydrateMissingIds(ids);
       const cleanReply = cleanMarkdown(reply);
@@ -314,13 +314,20 @@ export default function Ask7Widget() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.22, ease: 'easeOut' }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
           style={
             viewportRect
-              ? { top: `${viewportRect.top}px`, left: 0, right: 0, height: `${viewportRect.height}px` }
+              ? {
+                  top: `${viewportRect.top}px`,
+                  left: `${viewportRect.left}px`,
+                  width: `${viewportRect.width}px`,
+                  height: `${viewportRect.height}px`,
+                  right: 'auto',
+                  bottom: 'auto',
+                }
               : undefined
           }
-          className="fixed inset-x-0 top-0 bottom-0 z-[120] w-full overflow-hidden overscroll-none flex flex-col bg-white"
+          className="fixed inset-0 z-[120] w-full h-[100dvh] max-w-full max-h-[100dvh] overflow-hidden overscroll-none flex flex-col bg-white text-[#0D0D0D]"
         >
           <AnimatePresence mode="wait">
             {stage === 'splash' ? (
@@ -330,8 +337,8 @@ export default function Ask7Widget() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-                className="relative h-full w-full flex flex-col items-center justify-center bg-white text-[#0A0A0A] px-6 cursor-pointer select-none overflow-hidden"
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="relative flex-1 w-full h-full min-h-0 flex flex-col items-center justify-center bg-white text-[#0A0A0A] px-5 sm:px-8 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] cursor-pointer select-none overflow-hidden"
               >
                 <button
                   type="button"
@@ -340,7 +347,7 @@ export default function Ask7Widget() {
                     e.stopPropagation();
                     setOpen(false);
                   }}
-                  className="absolute top-[calc(0.85rem+env(safe-area-inset-top))] right-4 sm:right-6 w-11 h-11 rounded-full hover:bg-gray-100 active:scale-95 text-gray-500 hover:text-gray-900 flex items-center justify-center transition-colors cursor-pointer"
+                  className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 sm:right-6 w-11 h-11 rounded-full hover:bg-[#FDF2F4] active:scale-95 text-[#7B1E32]/75 hover:text-[#7B1E32] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <X size={20} />
                 </button>
@@ -349,7 +356,7 @@ export default function Ask7Widget() {
                   initial={{ y: 10, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                  className="font-heading text-3xl sm:text-5xl font-bold tracking-tight text-center text-balance text-[#7B1E32]"
+                  className="w-full max-w-[min(90vw,46rem)] mx-auto px-2 font-heading text-[clamp(1.75rem,6.5vw,3.15rem)] font-bold tracking-tight leading-[1.15] text-center text-balance break-words text-[#7B1E32]"
                 >
                   {firstName ? (
                     <>
@@ -363,275 +370,262 @@ export default function Ask7Widget() {
             ) : (
               <motion.div
                 key="ask7-chat"
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                className="h-full w-full flex flex-col bg-[#FAF8F6] overflow-hidden"
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                className="flex-1 w-full h-full min-h-0 flex flex-col bg-white text-[#1A0D11] overflow-hidden"
               >
-                {/* Full-Screen Top Header */}
-                <div className="relative bg-gradient-to-r from-[#5B0816] via-[#7B1E32] to-[#4A0510] text-white shrink-0 overflow-hidden">
-                  <svg
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.11]"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <defs>
-                      <pattern id="ask7-header-lattice" width="28" height="28" patternUnits="userSpaceOnUse">
-                        <path
-                          d="M14 2L26 14L14 26L2 14Z"
-                          fill="none"
-                          stroke="#F6E6D0"
-                          strokeWidth="1"
-                        />
-                        <circle cx="14" cy="14" r="2" fill="#F6E6D0" />
-                      </pattern>
-                    </defs>
-                    <rect width="100%" height="100%" fill="url(#ask7-header-lattice)" />
-                  </svg>
+                {/* Traditional Minimal White Top Bar with Burgundy Accents */}
+                <header className="shrink-0 bg-white border-b border-[#EFE3E6]">
+            <div className="max-w-5xl mx-auto w-full px-3 sm:px-6 pt-[env(safe-area-inset-top)] h-14 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <button
+                  type="button"
+                  aria-label="New chat"
+                  title="New chat"
+                  onClick={resetChat}
+                  className="w-10 h-10 rounded-lg hover:bg-[#FDF2F4] active:scale-95 text-[#7B1E32]/80 hover:text-[#7B1E32] flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E32]/25"
+                >
+                  <SquarePen size={18} />
+                </button>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="font-heading text-base font-bold tracking-tight text-[#5B0816] whitespace-nowrap shrink-0">
+                    Ask 7
+                  </span>
+                </div>
+              </div>
 
-                  <div className="relative z-10 max-w-4xl mx-auto w-full px-4 sm:px-8 pt-[calc(0.65rem+env(safe-area-inset-top))] pb-3 sm:py-3.5 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-[#FDF6EE]/14 border border-[#F3DFC1]/35 flex items-center justify-center font-heading text-base font-extrabold text-[#F6E6D0] shrink-0">
-                        7
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-heading text-sm sm:text-base font-bold tracking-tight leading-tight text-white truncate">
-                          Ask 7 AI
-                        </p>
-                        <p className="text-[11px] sm:text-xs text-[#F3DFC1]/85 font-medium truncate">
-                          {firstName ? `Assisting ${firstName}` : '7even Property Guide'}
-                        </p>
-                      </div>
-                    </div>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  aria-label={voiceEnabled ? 'Mute voice' : 'Enable voice'}
+                  title={voiceEnabled ? 'Mute voice' : 'Read responses aloud'}
+                  onClick={() => setVoiceEnabled(!voiceEnabled)}
+                  className={cn(
+                    'w-10 h-10 rounded-lg active:scale-95 flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E32]/25',
+                    voiceEnabled
+                      ? 'bg-[#FDF2F4] text-[#7B1E32]'
+                      : 'hover:bg-[#FDF2F4] text-[#7B1E32]/80 hover:text-[#7B1E32]'
+                  )}
+                >
+                  {voiceEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
+                </button>
+                <button
+                  type="button"
+                  aria-label="Close Ask 7 AI"
+                  title="Close"
+                  onClick={() => setOpen(false)}
+                  className="w-10 h-10 rounded-lg hover:bg-[#FDF2F4] active:scale-95 text-[#7B1E32]/80 hover:text-[#7B1E32] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E32]/25"
+                >
+                  <X size={19} />
+                </button>
+              </div>
+            </div>
+          </header>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {messages.length > 1 && (
-                        <button
-                          type="button"
-                          aria-label="Reset conversation"
-                          onClick={resetChat}
-                          className="min-w-[40px] h-9 px-2.5 sm:px-3 rounded-xl hover:bg-white/15 active:scale-95 text-white/90 hover:text-white flex items-center justify-center gap-1.5 text-xs font-semibold transition-all cursor-pointer"
-                        >
-                          <RotateCcw size={15} />
-                          <span className="hidden sm:inline">New chat</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        aria-label={voiceEnabled ? 'Mute voice' : 'Enable voice'}
-                        onClick={() => setVoiceEnabled(!voiceEnabled)}
-                        className={cn(
-                          'w-9 h-9 rounded-xl active:scale-95 flex items-center justify-center transition-all cursor-pointer',
-                          voiceEnabled
-                            ? 'bg-white/20 text-[#F6E6D0]'
-                            : 'hover:bg-white/15 text-white/90 hover:text-white'
-                        )}
-                      >
-                        {voiceEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Close Ask 7 AI"
-                        onClick={() => setOpen(false)}
-                        className="min-w-[40px] h-9 px-2.5 sm:px-3 rounded-xl bg-white/12 hover:bg-white/22 active:scale-95 text-white flex items-center justify-center gap-1.5 text-xs font-semibold transition-all cursor-pointer"
-                      >
-                        <X size={16} />
-                        <span className="hidden sm:inline">Close</span>
-                      </button>
-                    </div>
-                  </div>
+          {/* Pure White Main Scrollable Chat Canvas */}
+          <div ref={streamRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-white">
+            {messages.length === 0 && !loading ? (
+              <div className="min-h-full max-w-3xl mx-auto w-full px-4 sm:px-6 py-8 flex flex-col items-center justify-center">
+                <div className="w-11 h-11 rounded-full bg-[#7B1E32] shadow-xs flex items-center justify-center font-heading text-lg font-extrabold text-[#FAF3EC] mb-4">
+                  7
+                </div>
+                <h1 className="font-heading text-2xl sm:text-[28px] font-semibold tracking-tight text-[#5B0816] text-center text-balance">
+                  {firstName ? `What can I help with, ${firstName}?` : 'What can I help with?'}
+                </h1>
+                <p className="mt-2 text-sm text-[#6E4F56] text-center max-w-md">
+                  Describe your preferred Port Harcourt neighborhood, property style, or daily budget.
+                </p>
+
+                <div className="mt-7 w-full max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {QUICK_PROMPTS.map((qp) => (
+                    <button
+                      key={qp.label}
+                      type="button"
+                      onClick={() => send(qp.prompt)}
+                      className="group flex items-start gap-3 p-3.5 rounded-2xl border border-[#EBDCE0] bg-white hover:bg-[#FDF7F8] hover:border-[#7B1E32]/45 active:scale-[0.99] transition-all duration-150 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E32]/25"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-[#FDF2F4] text-[#7B1E32] group-hover:bg-[#7B1E32] group-hover:text-white flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                        <qp.icon size={16} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium text-[#1A0D11] truncate">{qp.label}</p>
+                        <p className="text-xs text-[#6E4F56] truncate mt-0.5">{qp.caption}</p>
+                      </div>
+                    </button>
+                  ))}
                 </div>
 
-                {/* Bottom-Anchored Chat Stream (fits above bottom composer without scrolling) */}
-                <div ref={streamRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col">
-                  <div className="mt-auto max-w-4xl mx-auto w-full px-4 sm:px-8 pt-3 pb-2.5 space-y-2.5">
-                    {messages.map((m, i) => {
-                      const cards = (m.propertyIds || [])
-                        .map((id) => ({ id, data: catalogMap[id] }))
-                        .filter((item) => Boolean(item.id));
+                <Link
+                  to="/search"
+                  onClick={() => setOpen(false)}
+                  className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#7B1E32] hover:text-[#5B0816] transition-colors"
+                >
+                  <span>Browse all verified listings</span>
+                  <ArrowUpRight size={14} />
+                </Link>
+              </div>
+            ) : (
+              <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6">
+                {messages.map((m, i) => {
+                  const cards = (m.propertyIds || [])
+                    .map((id) => ({ id, data: catalogMap[id] }))
+                    .filter((item) => Boolean(item.id));
 
-                      return (
-                        <div key={i} className="space-y-2.5">
-                          <div className={cn('flex gap-2.5', m.role === 'user' ? 'justify-end' : 'justify-start')}>
-                            {m.role === 'assistant' && (
-                              <div className="w-8 h-8 rounded-xl bg-[#7B1E32] text-[#FAF3EC] flex items-center justify-center shrink-0 mt-0.5 font-heading text-xs font-extrabold shadow-xs">
-                                7
-                              </div>
-                            )}
-                            <div
-                              className={cn(
-                                'max-w-[86%] sm:max-w-[75%] px-3.5 py-2.5 text-[13px] sm:text-sm leading-relaxed whitespace-pre-line',
-                                m.role === 'user'
-                                  ? 'bg-[#2C1820] text-white rounded-2xl rounded-br-sm shadow-xs'
-                                  : 'bg-white border border-[#E7DCE0] text-gray-800 rounded-2xl rounded-bl-sm shadow-[0_2px_12px_-4px_rgba(30,10,16,0.06)]'
-                              )}
-                            >
-                              {m.content}
-                            </div>
-                          </div>
-
-                          {/* Visual Property Recommendation Cards */}
-                          {m.role === 'assistant' && cards.length > 0 && (
-                            <div
-                              className={cn(
-                                'pl-10 grid gap-2',
-                                cards.length > 1 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 max-w-md'
-                              )}
-                            >
-                              {cards.map(({ id, data }) =>
-                                data ? (
-                                  <Link
-                                    key={id}
-                                    to={`/listing/${data.id}`}
-                                    onClick={() => setOpen(false)}
-                                    className="group flex items-center gap-3 p-2 rounded-2xl bg-white border border-[#E6D9DD] hover:border-[#7B1E32] hover:shadow-md active:scale-[0.98] transition-all duration-150"
-                                  >
-                                    <div className="w-14 h-12 sm:w-16 sm:h-14 rounded-xl bg-[#EFE9E4] overflow-hidden shrink-0 flex items-center justify-center">
-                                      {data.images[0] ? (
-                                        <img
-                                          src={data.images[0]}
-                                          alt={data.title}
-                                          referrerPolicy="no-referrer"
-                                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                        />
-                                      ) : (
-                                        <Home size={16} className="text-[#7B1E32]" />
-                                      )}
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#7B1E32] truncate">
-                                        {data.neighborhood} · {data.type}
-                                      </p>
-                                      <p className="text-xs sm:text-sm font-bold text-[#0A0A0A] truncate mt-0.5">
-                                        {data.title}
-                                      </p>
-                                      <p className="text-[11px] sm:text-xs text-gray-600 mt-0.5 tabular-nums">
-                                        <span className="font-bold text-[#0A0A0A]">
-                                          ₦{data.price.toLocaleString()}
-                                        </span>
-                                        {data.beds > 0 ? ` · ${data.beds} beds` : ''}
-                                      </p>
-                                    </div>
-                                    <ChevronRight
-                                      size={15}
-                                      className="text-gray-400 group-hover:text-[#7B1E32] group-hover:translate-x-0.5 transition-all shrink-0 mr-1"
-                                    />
-                                  </Link>
-                                ) : (
-                                  <Link
-                                    key={id}
-                                    to={`/listing/${id}`}
-                                    onClick={() => setOpen(false)}
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E6D9DD] hover:border-[#7B1E32] text-xs font-semibold text-[#7B1E32] transition-colors w-fit"
-                                  >
-                                    <span>View property</span>
-                                    <ArrowUpRight size={13} />
-                                  </Link>
-                                )
-                              )}
-                            </div>
-                          )}
+                  if (m.role === 'user') {
+                    return (
+                      <div key={i} className="flex justify-end">
+                        <div className="max-w-[85%] sm:max-w-[75%] px-5 py-3 rounded-3xl bg-[#7B1E32] text-white text-[15px] leading-relaxed whitespace-pre-line">
+                          {m.content}
                         </div>
-                      );
-                    })}
-
-                    {/* Compact Bottom-Docked Quick Discovery Grid */}
-                    {messages.length <= 1 && !loading && (
-                      <div className="pt-1 space-y-2 sm:pl-10">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#7D6369]">
-                          Quick discovery
-                        </p>
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-                          {QUICK_PROMPTS.map((qp) => (
-                            <button
-                              key={qp.label}
-                              type="button"
-                              onClick={() => send(qp.prompt)}
-                              className="group flex items-center gap-2.5 p-2.5 sm:p-3 rounded-2xl border border-[#E7DCE0] bg-white hover:border-[#7B1E32]/55 hover:bg-[#FDF6F8] active:scale-[0.98] transition-all duration-150 text-left cursor-pointer"
-                            >
-                              <div className="w-8 h-8 rounded-xl bg-[#FDF2F4] border border-[#F2DCE1] flex items-center justify-center text-[#7B1E32] group-hover:bg-[#7B1E32] group-hover:text-white transition-colors shrink-0">
-                                <qp.icon size={15} />
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <p className="text-xs font-bold text-[#0A0A0A] truncate">
-                                  {qp.label}
-                                </p>
-                                <p className="text-[10px] text-gray-500 truncate">
-                                  {qp.caption}
-                                </p>
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-
-                        <Link
-                          to="/search"
-                          onClick={() => setOpen(false)}
-                          className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-white border border-[#E7DCE0] hover:border-[#7B1E32]/45 text-xs font-semibold text-[#7B1E32] transition-colors"
-                        >
-                          <span>Browse all verified listings</span>
-                          <ArrowUpRight size={14} />
-                        </Link>
                       </div>
-                    )}
+                    );
+                  }
 
-                    {loading && (
-                      <div className="flex gap-2.5 items-center">
-                        <div className="w-8 h-8 rounded-xl bg-[#7B1E32] text-[#FAF3EC] flex items-center justify-center shrink-0 font-heading text-xs font-extrabold">
+                  return (
+                    <div key={i} className="space-y-3">
+                      <div className="flex items-start gap-3.5">
+                        <div className="w-7 h-7 rounded-full bg-[#7B1E32] text-[#FAF3EC] flex items-center justify-center shrink-0 mt-0.5 font-heading text-xs font-extrabold">
                           7
                         </div>
-                        <div className="bg-white border border-[#E7DCE0] rounded-2xl rounded-bl-sm px-3.5 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm text-gray-600">
-                          <span className="inline-flex gap-1" aria-hidden="true">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#7B1E32] animate-bounce [animation-delay:-0.2s]" />
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#7B1E32] animate-bounce [animation-delay:-0.1s]" />
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#7B1E32] animate-bounce" />
-                          </span>
-                          <span>Finding matching stays...</span>
+                        <div className="flex-1 min-w-0 text-[#1A0D11] text-[15px] leading-7 whitespace-pre-line">
+                          {m.content}
                         </div>
                       </div>
-                    )}
-                  </div>
-                </div>
 
-                {/* Pinned Bottom Quick Chips + Elevated Composer */}
-                <div className="shrink-0 bg-white border-t border-[#EAE0E3]">
-                  {messages.length > 1 && (
-                    <div className="max-w-4xl mx-auto w-full px-4 sm:px-8 pt-2 pb-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                      {FOLLOWUP_CHIPS.map((chip) => (
-                        <button
-                          key={chip.label}
-                          type="button"
-                          onClick={() => send(chip.prompt)}
-                          className="px-3.5 py-1.5 rounded-full border border-[#E5D5DA] bg-[#FAF7F8] hover:border-[#7B1E32] hover:bg-[#FDF2F4] text-[11px] sm:text-xs font-semibold text-[#5C1725] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                      {/* Visual Property Recommendation Cards */}
+                      {cards.length > 0 && (
+                        <div
+                          className={cn(
+                            'pl-10 grid gap-2.5',
+                            cards.length > 1 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 max-w-md'
+                          )}
                         >
-                          {chip.label}
-                        </button>
-                      ))}
+                          {cards.map(({ id, data }) =>
+                            data ? (
+                              <Link
+                                key={id}
+                                to={`/listing/${data.id}`}
+                                onClick={() => setOpen(false)}
+                                className="group flex items-center gap-3 p-2.5 rounded-2xl bg-white border border-[#EBDCE0] hover:border-[#7B1E32]/55 hover:bg-[#FDF9FA] active:scale-[0.99] transition-all duration-150"
+                              >
+                                <div className="w-14 h-12 sm:w-16 sm:h-14 rounded-xl bg-[#FDF2F4] overflow-hidden shrink-0 flex items-center justify-center">
+                                  {data.images[0] ? (
+                                    <img
+                                      src={data.images[0]}
+                                      alt={data.title}
+                                      referrerPolicy="no-referrer"
+                                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                    />
+                                  ) : (
+                                    <Home size={16} className="text-[#7B1E32]" />
+                                  )}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-xs font-medium text-[#7B1E32] truncate">
+                                    {data.neighborhood} · {data.type}
+                                  </p>
+                                  <p className="text-sm font-semibold text-[#1A0D11] truncate mt-0.5">
+                                    {data.title}
+                                  </p>
+                                  <p className="text-xs text-[#6E4F56] mt-0.5 tabular-nums">
+                                    <span className="font-semibold text-[#1A0D11]">
+                                      {formatCurrency(data.price)}
+                                    </span>
+                                    <span> / day</span>
+                                    {data.beds > 0 ? ` · ${data.beds} beds` : ''}
+                                  </p>
+                                </div>
+                                <ChevronRight
+                                  size={16}
+                                  className="text-[#A88B92] group-hover:text-[#7B1E32] group-hover:translate-x-0.5 transition-all shrink-0 mr-1"
+                                />
+                              </Link>
+                            ) : (
+                              <Link
+                                key={id}
+                                to={`/listing/${id}`}
+                                onClick={() => setOpen(false)}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#EBDCE0] hover:border-[#7B1E32]/55 hover:bg-[#FDF7F8] text-xs font-semibold text-[#7B1E32] transition-colors w-fit"
+                              >
+                                <span>View property</span>
+                                <ArrowUpRight size={13} />
+                              </Link>
+                            )
+                          )}
+                        </div>
+                      )}
                     </div>
-                  )}
+                  );
+                })}
 
-                  <div className="max-w-4xl mx-auto w-full px-4 sm:px-8 py-2.5 pb-[calc(0.65rem+env(safe-area-inset-bottom))]">
-                    <div className="flex items-center gap-2 rounded-2xl border border-[#DDD0D4] bg-[#FAF8F8] pl-4 pr-1.5 py-1.5 focus-within:border-[#7B1E32] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#7B1E32]/12 transition-all">
-                      <input
-                        value={input}
-                        onChange={(e) => setInput(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && send()}
-                        placeholder="Ask about Old GRA, villas, budgets..."
-                        className="flex-1 h-10 bg-transparent text-base sm:text-sm text-[#0A0A0A] placeholder:text-gray-400 focus:outline-none min-w-0"
-                      />
-                      <button
-                        type="button"
-                        aria-label="Send message"
-                        onClick={() => send()}
-                        disabled={loading || !input.trim()}
-                        className="w-10 h-10 rounded-xl bg-gradient-to-b from-[#8E0224] to-[#61010C] hover:from-[#9E052A] hover:to-[#700210] active:scale-95 text-white flex items-center justify-center shadow-xs transition-all duration-150 disabled:opacity-35 disabled:cursor-not-allowed shrink-0 cursor-pointer"
-                      >
-                        <Send size={15} />
-                      </button>
+                {loading && (
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-7 h-7 rounded-full bg-[#7B1E32] text-[#FAF3EC] flex items-center justify-center shrink-0 mt-0.5 font-heading text-xs font-extrabold">
+                      7
+                    </div>
+                    <div className="flex items-center gap-2.5 py-1 text-sm text-[#6E4F56]">
+                      <span className="inline-flex gap-1" aria-hidden="true">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#7B1E32] animate-bounce [animation-delay:-0.2s]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#7B1E32] animate-bounce [animation-delay:-0.1s]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#7B1E32] animate-bounce" />
+                      </span>
+                      <span>Searching verified stays...</span>
                     </div>
                   </div>
-                </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Traditional Bottom White Composer */}
+          <div className="shrink-0 bg-white">
+            {messages.length > 0 && (
+              <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 pt-1 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                {FOLLOWUP_CHIPS.map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => send(chip.prompt)}
+                    className="px-3.5 py-1.5 rounded-full border border-[#EBDCE0] bg-white hover:bg-[#FDF2F4] hover:border-[#7B1E32]/45 text-xs font-medium text-[#5B0816] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 pt-1 pb-[calc(0.85rem+env(safe-area-inset-bottom))]">
+              <div className="flex items-center gap-2 rounded-[26px] border border-[#E4D3D7] bg-[#FAF6F7] pl-4 pr-2 py-2 focus-within:bg-white focus-within:border-[#7B1E32]/55 focus-within:shadow-[0_2px_12px_rgba(123,30,50,0.08)] transition-all">
+                <input
+                  ref={inputRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && send()}
+                  placeholder="Message Ask 7"
+                  className="flex-1 h-9 bg-transparent text-base sm:text-[15px] text-[#1A0D11] placeholder:text-[#8C6D75] focus:outline-none min-w-0"
+                />
+                <button
+                  type="button"
+                  aria-label="Send message"
+                  onClick={() => send()}
+                  disabled={loading || !input.trim()}
+                  className={cn(
+                    'w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all duration-150 cursor-pointer active:scale-95',
+                    loading || !input.trim()
+                      ? 'bg-[#EFE5E8] text-[#B79BA2] cursor-not-allowed'
+                      : 'bg-[#7B1E32] hover:bg-[#5B0816] text-white'
+                  )}
+                >
+                  <ArrowUp size={17} />
+                </button>
+              </div>
+              <p className="mt-2 text-[11px] text-[#8C6D75] text-center">
+                Ask 7 searches verified Port Harcourt listings on 7even Homes.
+              </p>
+            </div>
+          </div>
               </motion.div>
             )}
           </AnimatePresence>
@@ -650,7 +644,7 @@ export default function Ask7Widget() {
         className={cn(
           'flex items-center justify-center gap-2 min-w-[44px] h-10 sm:h-11 pl-2 pr-3 sm:pl-2.5 sm:pr-3.5 rounded-full text-xs font-semibold transition-all duration-150 active:scale-95 whitespace-nowrap shrink-0 border cursor-pointer',
           open
-            ? 'bg-gradient-to-b from-[#8E0224] to-[#61010C] text-white border-[#61010C] shadow-sm'
+            ? 'bg-[#7B1E32] text-white border-[#7B1E32] shadow-sm'
             : 'bg-white text-[#0A0A0A] border-[#E7D5D9] hover:border-[#7B1E32]/45 hover:bg-[#FDF7F8]'
         )}
       >

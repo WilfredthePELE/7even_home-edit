@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { dateOnly, addMonths, quote, overlaps } from './booking-domain.js';
+import { dateOnly, addMonths, addDays, quote, dailyQuote, overlaps } from './booking-domain.js';
 
 const NOW = Date.now();
 const iso = (offsetMs = 0) => new Date(NOW + offsetMs).toISOString();
@@ -10,7 +10,7 @@ const SEED_PROPERTIES = [
     title: 'The Platinum Penthouse',
     location: 'Port Harcourt, NG',
     neighborhood: 'Old GRA',
-    price: 8500000,
+    price: 280000,
     type: 'Apartment',
     status: 'Active',
     beds: 3,
@@ -30,9 +30,9 @@ const SEED_PROPERTIES = [
     host_avatar: '',
     host_is_superhost: true,
     host_duration: '4 years',
-    amenities: JSON.stringify(['Private Elevator', 'Wifi', 'AC', '24/7 Concierge', 'Security', 'Parking']),
-    description: 'A bespoke architectural masterpiece within the heart of Old GRA. This triplex penthouse offers an uncompromising standard of luxury, featuring soaring glass curtain walls with unobstructed vistas of the PH skyline.',
-    available_date: '2026-06-01',
+    amenities: JSON.stringify(['Private Elevator', 'Wifi', 'AC', '24/7 Guest Support', 'Security', 'Parking']),
+    description: 'A bespoke architectural penthouse shortlet within the heart of Old GRA. Enjoy sunlit living spaces, hotel-grade bedding, and sweeping views of the Port Harcourt skyline.',
+    available_date: 'Available Now',
     lat: 4.8156,
     lng: 7.0123,
     created_by: 'host-demo-1',
@@ -44,7 +44,7 @@ const SEED_PROPERTIES = [
     title: 'Riviera Lagoon Manor',
     location: 'Port Harcourt, NG',
     neighborhood: 'Peter Odili',
-    price: 15000000,
+    price: 450000,
     type: 'Villa',
     status: 'Active',
     beds: 6,
@@ -65,7 +65,7 @@ const SEED_PROPERTIES = [
     host_is_superhost: true,
     host_duration: '8 years',
     amenities: JSON.stringify(['Pool', 'Wifi', 'Generator', 'Gym', 'Parking', 'Security']),
-    description: 'Commanding a premier position on the exclusive waterfront of Peter Odili Road, this manor represents the pinnacle of residential excellence in the Garden City.',
+    description: 'Commanding a premier position on the exclusive waterfront of Peter Odili Road, this serviced shortlet manor delivers resort-grade indoor-outdoor stays in the Garden City.',
     available_date: 'Available Now',
     lat: 4.8256,
     lng: 7.0423,
@@ -78,7 +78,7 @@ const SEED_PROPERTIES = [
     title: 'The Trans-Amadi Royal Assets',
     location: 'Port Harcourt, NG',
     neighborhood: 'Trans Amadi',
-    price: 12000000,
+    price: 340000,
     type: 'House',
     status: 'Active',
     beds: 5,
@@ -99,8 +99,8 @@ const SEED_PROPERTIES = [
     host_is_superhost: false,
     host_duration: '2 years',
     amenities: JSON.stringify(['Security', 'Parking', 'Generator', 'Wifi', 'AC']),
-    description: 'A distinguished estate situated within the peaceful residential pocket of Trans Amadi, blending neoclassical aesthetics with contemporary security.',
-    available_date: '2026-09-15',
+    description: 'A distinguished serviced shortlet estate situated within a peaceful residential pocket of Trans Amadi, pairing warm timber interiors with 24/7 power and compound security.',
+    available_date: 'Available Now',
     lat: 4.8106,
     lng: 7.0523,
     created_by: 'host-demo-1',
@@ -112,7 +112,7 @@ const SEED_PROPERTIES = [
     title: 'Gravity Heights Executive Suites',
     location: 'Port Harcourt, NG',
     neighborhood: 'GRA Phase 2',
-    price: 4500000,
+    price: 145000,
     type: 'Apartment',
     status: 'Active',
     beds: 2,
@@ -133,7 +133,7 @@ const SEED_PROPERTIES = [
     host_is_superhost: true,
     host_duration: '5 years',
     amenities: JSON.stringify(['Gym', 'Parking', 'Wifi', 'AC', 'Security']),
-    description: 'Modern, minimalist living at its finest. Executive suites designed for professionals who value efficiency and style in GRA Phase 2.',
+    description: 'Modern executive shortlet suites in GRA Phase 2 designed for daily comfort, fast check-in, and uninterrupted power.',
     available_date: 'Available Now',
     lat: 4.8056,
     lng: 7.0223,
@@ -146,7 +146,7 @@ const SEED_PROPERTIES = [
     title: 'The Orchard Heritage Villa',
     location: 'Port Harcourt, NG',
     neighborhood: 'Woji',
-    price: 9000000,
+    price: 310000,
     type: 'Villa',
     status: 'Active',
     beds: 5,
@@ -167,8 +167,8 @@ const SEED_PROPERTIES = [
     host_is_superhost: false,
     host_duration: '3 years',
     amenities: JSON.stringify(['Pool', 'Generator', 'Wifi', 'Parking', 'Security']),
-    description: 'A lush escape in Woji offering extensive privacy and natural surroundings without sacrificing modern luxuries.',
-    available_date: '2026-07-01',
+    description: 'A lush shortlet villa in Woji offering private courtyard lounging, landscaped gardens, and spacious family reception rooms.',
+    available_date: 'Available Now',
     lat: 4.8356,
     lng: 7.0623,
     created_by: 'host-demo-1',
@@ -180,7 +180,7 @@ const SEED_PROPERTIES = [
     title: 'D-Line Metropolitan Lofts',
     location: 'Port Harcourt, NG',
     neighborhood: 'D-Line',
-    price: 2500000,
+    price: 95000,
     type: 'Apartment',
     status: 'Active',
     beds: 1,
@@ -201,7 +201,7 @@ const SEED_PROPERTIES = [
     host_is_superhost: true,
     host_duration: '1 year',
     amenities: JSON.stringify(['Wifi', 'AC', 'Security', 'Parking']),
-    description: 'Authentic loft living in D-Line capturing the urban energy of Port Harcourt, ideal for creative professionals and remote workers.',
+    description: 'Sun-filled shortlet loft in D-Line capturing the urban energy of Port Harcourt, ideal for quick city visits and remote workdays.',
     available_date: 'Available Now',
     lat: 4.7956,
     lng: 7.0123,
@@ -214,7 +214,7 @@ const SEED_PROPERTIES = [
     title: 'Ada George Sanctuary House',
     location: 'Port Harcourt, NG',
     neighborhood: 'Ada George',
-    price: 5500000,
+    price: 185000,
     type: 'House',
     status: 'Active',
     beds: 4,
@@ -235,7 +235,7 @@ const SEED_PROPERTIES = [
     host_is_superhost: false,
     host_duration: '6 years',
     amenities: JSON.stringify(['Parking', 'Security', 'Generator', 'AC']),
-    description: 'A family-centric home in Ada George prioritizing space and security in a peaceful gated cul-de-sac.',
+    description: 'A family-centric shortlet duplex in Ada George prioritizing space and security in a peaceful gated cul-de-sac.',
     available_date: 'Available Now',
     lat: 4.8456,
     lng: 6.9823,
@@ -248,7 +248,7 @@ const SEED_PROPERTIES = [
     title: 'Rainbow Town Vista Apartment',
     location: 'Port Harcourt, NG',
     neighborhood: 'Rainbow Town',
-    price: 3800000,
+    price: 130000,
     type: 'Apartment',
     status: 'Active',
     beds: 3,
@@ -282,7 +282,7 @@ const SEED_PROPERTIES = [
     title: 'Eliozu Modern Residence',
     location: 'Port Harcourt, NG',
     neighborhood: 'Eliozu',
-    price: 4200000,
+    price: 165000,
     type: 'House',
     status: 'Active',
     beds: 4,
@@ -303,7 +303,7 @@ const SEED_PROPERTIES = [
     host_is_superhost: true,
     host_duration: '7 years',
     amenities: JSON.stringify(['Pool', 'Parking', 'Security', 'Wifi', 'AC']),
-    description: 'A sharp, modern residence in Eliozu finished to the highest standards with sleek, functional design.',
+    description: 'A sharp, modern shortlet residence in Eliozu finished to the highest standards with sleek, functional design.',
     available_date: 'Available Now',
     lat: 4.8606,
     lng: 7.0223,
@@ -316,7 +316,7 @@ const SEED_PROPERTIES = [
     title: 'Abuloma Waterfront Villa',
     location: 'Port Harcourt, NG',
     neighborhood: 'Abuloma',
-    price: 6800000,
+    price: 240000,
     type: 'Villa',
     status: 'Active',
     beds: 5,
@@ -356,6 +356,15 @@ const db = {
       full_name: 'Elena Vance',
       phone: '+234 801 234 5678',
       avatar_url: '',
+      bio: '',
+      address: '',
+      city: 'Port Harcourt',
+      nationality: 'Nigeria',
+      occupation: 'Hospitality Host',
+      id_type: 'International Passport',
+      id_number: '',
+      emergency_contact_name: '',
+      emergency_contact_phone: '',
       google_id: null,
       role: 'host',
       created_at: iso(-1000 * 60 * 60 * 24 * 30),
@@ -366,9 +375,9 @@ const db = {
   bookings: [],
   platform_settings: [
     { key: 'site_name', value: '7even Homes', updated_at: iso() },
-    { key: 'welcome_message', value: 'Welcome to 7even Homes — shortlets and rentals across Port Harcourt.', updated_at: iso() },
-    { key: 'about_text', value: '7even Homes connects guests with verified shortlet apartments, villas and houses in Port Harcourt, Nigeria.', updated_at: iso() },
-    { key: 'booking_terms', value: 'Annual tenancy or shortlet. Power and security inclusive on serviced units.', updated_at: iso() },
+    { key: 'welcome_message', value: 'Welcome to 7even Homes — curated daily shortlets across Port Harcourt.', updated_at: iso() },
+    { key: 'about_text', value: '7even Homes connects guests with verified furnished shortlet apartments, villas and houses available per day in Port Harcourt, Nigeria.', updated_at: iso() },
+    { key: 'booking_terms', value: 'Daily shortlet stays (1–90 days). Refundable caution deposit, 24/7 power, and security included on serviced units.', updated_at: iso() },
     { key: 'phone_primary', value: '+234 801 234 5678', updated_at: iso() },
     { key: 'email_support', value: 'hello@7evenhomes.com', updated_at: iso() },
     { key: 'office_hours', value: 'Mon-Sat, 9:00 - 18:00 WAT', updated_at: iso() },
@@ -592,6 +601,65 @@ function resolveJoin(row, relTable, relCols) {
 }
 
 function handleRpc(name, args = {}) {
+  if (name === 'daily_booking_quote') {
+    const prop = db.properties.find(p => p.id === args.p_property_id && ['Active', 'approved'].includes(p.status));
+    if (!prop) throw Object.assign(new Error('Property not found or unavailable'), { status: 404 });
+    const start = dateOnly(args.p_check_in);
+    const days = Number(args.p_days);
+    const end = addDays(start, days);
+    const q = dailyQuote(Number(prop.price), days);
+    const blocked = db.blocked_dates.some(b => b.property_id === prop.id && b.date >= start && b.date < end);
+    const conflict = db.bookings.some(b =>
+      b.property_id === prop.id &&
+      ['confirmed', 'active', 'pending'].includes(b.status) &&
+      (b.status !== 'pending' || (b.hold_expires_at && Date.parse(b.hold_expires_at) > Date.now())) &&
+      overlaps(start, end, b.check_in_date, b.check_out_date)
+    );
+    return {
+      available: !blocked && !conflict,
+      checkIn: start,
+      checkOut: end,
+      days,
+      ...q,
+    };
+  }
+
+  if (name === 'reserve_daily_booking') {
+    const existing = db.bookings.find(b => b.request_key === args.p_request_key && b.user_id === args.p_user_id);
+    if (existing) {
+      if (existing.property_id !== args.p_property_id || existing.check_in_date !== args.p_check_in || Number(existing.tenure_months) !== Number(args.p_days)) {
+        throw Object.assign(new Error('Request identifier reused'), { status: 409 });
+      }
+      return existing;
+    }
+    const q = handleRpc('daily_booking_quote', {
+      p_property_id: args.p_property_id,
+      p_check_in: args.p_check_in,
+      p_days: args.p_days,
+    });
+    if (!q.available) throw Object.assign(new Error('Dates are unavailable'), { status: 409 });
+    const booking = {
+      id: crypto.randomUUID(),
+      user_id: args.p_user_id,
+      property_id: args.p_property_id,
+      check_in_date: q.checkIn,
+      check_out_date: q.checkOut,
+      tenure_months: q.days,
+      tenure_days: q.days,
+      status: 'pending',
+      total_amount: q.total,
+      payment_method: 'card',
+      payment_status: 'unpaid',
+      request_key: args.p_request_key,
+      stripe_session_id: null,
+      hold_expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    db.bookings.push(booking);
+    return booking;
+  }
+
   if (name === 'booking_quote') {
     const prop = db.properties.find(p => p.id === args.p_property_id && ['Active', 'approved'].includes(p.status));
     if (!prop) throw Object.assign(new Error('Property not found or unavailable'), { status: 404 });

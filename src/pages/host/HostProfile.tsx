@@ -40,10 +40,17 @@ export default function HostProfile() {
     setSaving(true);
     setSaved(false);setError('');
     try {
-      await api.updateHostProfile(form);
+      const { user: updated } = await api.updateHostProfile(form);
       const stored = api.getStoredUser();
       if (stored) {
-        localStorage.setItem('7even_user', JSON.stringify({ ...stored, full_name: form.full_name }));
+        localStorage.setItem('7even_user', JSON.stringify({
+          ...stored,
+          ...(updated || {}),
+          full_name: form.full_name,
+          phone: form.phone,
+          avatar_url: form.avatar_url,
+        }));
+        window.dispatchEvent(new Event('7even-auth'));
       }
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
@@ -54,17 +61,24 @@ export default function HostProfile() {
     }
   };
 
-  // Upload display photo to Supabase
+  // Upload display photo to Supabase or local upload store
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingPhoto(true);
+    setError('');
     try {
       const {urls}=await api.uploadImages([file]);
       const url=urls[0];
       setForm(prev => ({ ...prev, avatar_url: url }));
+      const { user: updated } = await api.updateHostProfile({ avatar_url: url });
+      const stored = api.getStoredUser();
+      if (stored) {
+        localStorage.setItem('7even_user', JSON.stringify({ ...stored, ...(updated || {}), avatar_url: url }));
+        window.dispatchEvent(new Event('7even-auth'));
+      }
     } catch (err: any) {
-      alert('Photo upload failed: ' + err.message);
+      setError(err?.message ? `Photo upload failed: ${err.message}` : 'Photo upload failed.');
     } finally {
       setUploadingPhoto(false);
       e.target.value = '';
@@ -167,11 +181,6 @@ export default function HostProfile() {
             <label className="text-xs font-bold uppercase tracking-wider text-gray-500"><Phone size={12} className="inline" /> Phone</label>
             <Input value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))}
               placeholder="+234..." className="h-11 rounded-xl border-gray-200 mt-1" />
-          </div>
-          <div>
-            <label className="text-xs font-bold uppercase tracking-wider text-gray-500">Avatar URL</label>
-            <Input value={form.avatar_url} onChange={e => setForm(p => ({ ...p, avatar_url: e.target.value }))}
-              placeholder="https://... (image link)" className="h-11 rounded-xl border-gray-200 mt-1" />
           </div>
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-gray-500">Bio</label>

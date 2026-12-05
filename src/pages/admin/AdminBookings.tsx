@@ -172,7 +172,7 @@ export default function AdminBookings() {
                       </td>
                       <td className="p-4">
                         <p className="text-sm text-slate-700">{booking.checkInDate}</p>
-                        <p className="text-xs text-gray-500">{booking.tenureMonths} month{booking.tenureMonths !== 1 ? 's' : ''}</p>
+                        <p className="text-xs text-gray-500">{(booking.tenureDays ?? booking.tenureMonths)} day{(booking.tenureDays ?? booking.tenureMonths) !== 1 ? 's' : ''}</p>
                       </td>
                       <td className="p-4">
                         <p className="font-bold text-sm text-slate-900">{formatCurrency(booking.totalAmount)}</p>
@@ -264,8 +264,8 @@ export default function AdminBookings() {
               <p className="font-semibold">{selectedBooking.checkOutDate || 'N/A'}</p>
             </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Tenure</p>
-              <p className="font-semibold">{selectedBooking.tenureMonths} months</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Stay Duration</p>
+              <p className="font-semibold">{(selectedBooking.tenureDays ?? selectedBooking.tenureMonths)} day{(selectedBooking.tenureDays ?? selectedBooking.tenureMonths) !== 1 ? 's' : ''}</p>
             </div>
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Amount</p>

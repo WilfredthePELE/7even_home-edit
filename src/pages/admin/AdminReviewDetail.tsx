@@ -269,7 +269,7 @@ export default function AdminReviewDetail() {
               </div>
               <div className="bg-gray-50 rounded-xl p-3">
                 <DollarSign size={16} className="text-gray-400 mb-1" />
-                <p className="font-bold">₦{Number(property.price || 0).toLocaleString()}/mo</p>
+                <p className="font-bold">₦{Number(property.price || 0).toLocaleString()}/day</p>
               </div>
             </div>
 
@@ -278,7 +278,7 @@ export default function AdminReviewDetail() {
                 <div className="text-sm"><span className="text-gray-400">Check-in:</span> <span className="font-medium">{rules.check_in_time}</span></div>
                 <div className="text-sm"><span className="text-gray-400">Check-out:</span> <span className="font-medium">{rules.check_out_time}</span></div>
                 <div className="text-sm"><span className="text-gray-400">Max Guests:</span> <span className="font-medium">{rules.max_guests}</span></div>
-                <div className="text-sm"><span className="text-gray-400">Min Nights:</span> <span className="font-medium">{rules.min_nights}</span></div>
+                <div className="text-sm"><span className="text-gray-400">Min Days:</span> <span className="font-medium">{rules.min_nights}</span></div>
                 <div className="text-sm"><span className="text-gray-400">Cleaning Fee:</span> <span className="font-medium">₦{Number(rules.cleaning_fee || 0).toLocaleString()}</span></div>
                 <div className="text-sm"><span className="text-gray-400">Security Deposit:</span> <span className="font-medium">₦{Number(rules.security_deposit || 0).toLocaleString()}</span></div>
               </div>

@@ -26,4 +26,37 @@ test('register, login and password change persist hashes and reject client privi
  r=await post('/api/auth/change-password',{currentPassword:'initial-password-123',newPassword:'replacement-password-123'},result.token);assert.equal(r.status,200);
  r=await post('/api/auth/login',{email:user.email,password:'initial-password-123'});assert.equal(r.status,401);
  r=await post('/api/auth/login',{email:user.email,password:'replacement-password-123'});assert.equal(r.status,200);
+ const putMe=(body,token)=>realFetch(base+'/api/users/me',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)});
+ r=await putMe({avatar_url:'javascript:alert(1)'},result.token);assert.equal(r.status,400);
+ r=await putMe({id_type:'Fake Passport'},result.token);assert.equal(r.status,400);
+ r=await putMe({
+  full_name:'Adaeze Okafor',
+  phone:'+234 803 555 0199',
+  avatar_url:'/api/uploads/img-sample.png',
+  city:'Port Harcourt',
+  nationality:'Nigeria',
+  occupation:'Architect',
+  address:'14 Tombia Extension, GRA Phase 2',
+  id_type:'International Passport',
+  id_number:'A12345678',
+  emergency_contact_name:'Chidi Okafor',
+  emergency_contact_phone:'+234 803 555 0100',
+  bio:'Arriving after 4 PM.',
+  role:'admin',
+  password_hash:'tampered',
+ },result.token);
+ assert.equal(r.status,200);
+ const updated=(await r.json()).user;
+ assert.equal(updated.full_name,'Adaeze Okafor');
+ assert.equal(updated.avatar_url,'/api/uploads/img-sample.png');
+ assert.equal(updated.id_type,'International Passport');
+ assert.equal(updated.id_number,'A12345678');
+ assert.equal(updated.role,'user');
+ assert.equal(updated.password_hash,undefined);
+ assert.equal(updated.has_password,true);
+ const meRes=await realFetch(base+'/api/auth/me',{headers:{Authorization:'Bearer '+result.token}});
+ assert.equal(meRes.status,200);
+ const meJson=await meRes.json();
+ assert.equal(meJson.user.avatar_url,'/api/uploads/img-sample.png');
+ assert.equal(meJson.user.password_hash,undefined);
 });

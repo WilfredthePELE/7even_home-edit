@@ -10,21 +10,22 @@ import Footer from '@/components/layout/Footer';
 import {
   Wifi, Zap, Heart, Star, MapPin, Shield, Loader2,
   ArrowLeft, Share, HelpCircle, Car, Waves, Dumbbell, Wind, Check,
-  Camera, Box, Compass, BedDouble, Bath, Maximize2, Calendar
+  Camera, Box, Compass, BedDouble, Bath, Maximize2, Calendar, Minus, Plus
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { formatCurrency } from '@/lib/utils/currency';
+import { formatCurrency, useCurrency } from '@/lib/utils/currency';
 import TourViewer from '@/components/tours/TourViewer';
 import Recommendations from '@/components/ai/Recommendations';
 import ListingReviewsSection from '@/components/listing/ListingReviewsSection';
 import ListingLocationGuide from '@/components/listing/ListingLocationGuide';
 import ListingHostAndRules from '@/components/listing/ListingHostAndRules';
+import OwnerMessageBox from '@/components/listing/OwnerMessageBox';
 import {
   StayCalendarSection,
   CheckInDatePopover,
-  addMonthsDateString,
+  addDaysDateString,
   formatStayDate,
 } from '@/components/booking/StayCalendarPicker';
 import { getHostDisplayName } from '@/lib/listingExtras';
@@ -68,12 +69,13 @@ function AmenityIcon({ label }: { label: string }) {
 }
 
 export default function ListingDetail() {
+  useCurrency();
   const { id } = useParams();
   const navigate = useNavigate();
   const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
   const [checkInDate, setCheckInDate] = useState('');
-  const [months, setMonths] = useState(1);
+  const [days, setDays] = useState(1);
   const [dateError, setDateError] = useState('');
   const [activePhoto, setActivePhoto] = useState<string | null>(null);
   const [viewerMode, setViewerMode] = useState<'tour' | 'photo' | 'panorama'>('tour');
@@ -165,11 +167,13 @@ export default function ListingDetail() {
       return;
     }
     setDateError('');
-    navigate(`/checkout/${id}?checkIn=${encodeURIComponent(checkInDate)}&months=${months}`);
+    navigate(`/checkout/${id}?checkIn=${encodeURIComponent(checkInDate)}&days=${days}`);
   };
 
   const photos = parseStringList(property.images);
-  const amenities = parseStringList(property.amenities);
+  const amenities = parseStringList(property.amenities).map((item) =>
+    item.replace(/concierge(\s+service)?/gi, 'Guest Support')
+  );
   const highlights = Array.isArray(property.highlights) ? property.highlights : [];
   const leadPhoto = activePhoto || photos[0] || '/images/ph-penthouse-living.jpg';
   const collageThumbs = photos.slice(1, 5);
@@ -502,7 +506,7 @@ export default function ListingDetail() {
               <div className="min-w-0">
                 <div className="flex items-baseline gap-1 tabular-nums">
                   <span className="font-heading text-lg font-bold text-[#0A0A0A] truncate">{formatCurrency(property.price)}</span>
-                  <span className="text-xs text-gray-600 shrink-0">/ month</span>
+                  <span className="text-xs text-gray-600 shrink-0">/ day</span>
                 </div>
                 <p className="text-xs text-gray-600 mt-0.5 truncate tabular-nums">
                   {checkInDate ? `Check-in: ${formatStayDate(checkInDate)}` : `${ratingScore} · ${reviewCount} reviews`}
@@ -573,7 +577,7 @@ export default function ListingDetail() {
             {/* Inline Availability & Check-in Calendar */}
             <StayCalendarSection
               checkInDate={checkInDate}
-              months={months}
+              days={days}
               neighborhood={property.neighborhood}
               onSelectDate={(dateStr) => {
                 setCheckInDate(dateStr);
@@ -589,62 +593,103 @@ export default function ListingDetail() {
           {/* Right Column: Sticky Reservation Module */}
           <div id="booking-panel" className="lg:col-span-5 scroll-mt-24">
             <div className="sticky top-28 space-y-4">
-              <div className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-md">
+              <div className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-lg">
                 <div className="flex items-baseline justify-between gap-2 pb-4 border-b border-gray-100">
                   <div className="flex items-baseline gap-1.5 tabular-nums">
-                    <span className="font-heading text-2xl font-bold tracking-tight text-[#0A0A0A]">{formatCurrency(property.price)}</span>
-                    <span className="text-sm text-gray-600">/ month</span>
+                    <span className="font-heading text-2xl font-bold tracking-tight text-[#0A0A0A]">
+                      {formatCurrency(property.price)}
+                    </span>
+                    <span className="text-sm text-gray-600">/ day</span>
                   </div>
-                  <a href="#reviews" className="inline-flex items-center gap-1 text-xs font-semibold text-[#0A0A0A] hover:text-[#7B1E32] transition-colors tabular-nums">
+                  <a
+                    href="#reviews"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0A0A0A] hover:text-[#7B1E32] transition-colors tabular-nums"
+                  >
                     <Star size={13} className="text-[#7B1E32] fill-current" />
                     <span>{ratingScore}</span>
                     <span className="text-gray-500">· {reviewCount} reviews</span>
                   </a>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-5">
-                  <div>
-                    <label htmlFor="detail-checkin" className="text-xs font-semibold text-gray-700 mb-1.5 block">
-                      Check-in date
-                    </label>
-                    <CheckInDatePopover
-                      id="detail-checkin"
-                      value={checkInDate}
-                      months={months}
-                      onChange={(dateStr) => {
-                        setCheckInDate(dateStr);
-                        if (dateError) setDateError('');
-                      }}
-                      onClear={() => setCheckInDate('')}
-                    />
+                {/* Unified Contiguous Global Booking Box */}
+                <div className="rounded-2xl border border-gray-300 overflow-hidden bg-white my-5">
+                  <div className="grid grid-cols-2 divide-x divide-gray-300">
+                    <div className="p-3">
+                      <label
+                        htmlFor="detail-checkin"
+                        className="block text-[11px] font-bold tracking-wide text-gray-500 mb-0.5"
+                      >
+                        Check-in
+                      </label>
+                      <CheckInDatePopover
+                        id="detail-checkin"
+                        value={checkInDate}
+                        days={days}
+                        onChange={(dateStr) => {
+                          setCheckInDate(dateStr);
+                          if (dateError) setDateError('');
+                        }}
+                        onClear={() => setCheckInDate('')}
+                        className="h-9 border-0 px-0 shadow-none hover:border-transparent focus:border-transparent bg-transparent text-xs sm:text-sm"
+                      />
+                    </div>
+                    <div className="p-3 bg-[#FAF9F8]">
+                      <p className="text-[11px] font-bold tracking-wide text-gray-500 mb-0.5">
+                        Check-out
+                      </p>
+                      <div className="h-9 flex items-center text-xs sm:text-sm font-semibold tabular-nums">
+                        {checkInDate ? (
+                          <span className="text-[#0A0A0A] truncate">
+                            {formatStayDate(addDaysDateString(checkInDate, days))}
+                          </span>
+                        ) : (
+                          <span className="text-gray-400 font-medium">Add date</span>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <label htmlFor="detail-months" className="text-xs font-semibold text-gray-700 mb-1.5 block">
+
+                  <div className="border-t border-gray-300 p-3 flex items-center justify-between gap-3">
+                    <label
+                      htmlFor="detail-days"
+                      className="text-[11px] font-bold tracking-wide text-gray-500 shrink-0"
+                    >
                       Duration
                     </label>
-                    <select
-                      id="detail-months"
-                      value={months}
-                      onChange={(e) => setMonths(Number(e.target.value))}
-                      className="w-full h-11 px-3 rounded-xl border border-gray-200 text-base sm:text-sm font-medium bg-white focus:outline-none focus:border-[#7B1E32]"
-                    >
-                      {[1, 2, 3, 6, 12].map((m) => (
-                        <option key={m} value={m}>
-                          {m} {m === 1 ? 'month' : 'months'}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        aria-label="Decrease duration"
+                        disabled={days <= 1}
+                        onClick={() => setDays((d) => Math.max(1, d - 1))}
+                        className="w-8 h-8 rounded-full border border-gray-300 bg-white hover:border-[#7B1E32] hover:text-[#7B1E32] disabled:opacity-35 flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <Minus size={13} />
+                      </button>
+                      <select
+                        id="detail-days"
+                        value={days}
+                        onChange={(e) => setDays(Number(e.target.value))}
+                        className="h-9 px-2.5 rounded-lg border border-transparent hover:border-gray-200 text-xs sm:text-sm font-semibold text-[#0A0A0A] bg-transparent focus:outline-none focus:border-[#7B1E32] cursor-pointer tabular-nums"
+                      >
+                        {[1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30].map((d) => (
+                          <option key={d} value={d}>
+                            {d} {d === 1 ? 'day' : 'days'}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        aria-label="Increase duration"
+                        disabled={days >= 30}
+                        onClick={() => setDays((d) => Math.min(30, d + 1))}
+                        className="w-8 h-8 rounded-full border border-gray-300 bg-white hover:border-[#7B1E32] hover:text-[#7B1E32] disabled:opacity-35 flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <Plus size={13} />
+                      </button>
+                    </div>
                   </div>
                 </div>
-
-                {checkInDate && (
-                  <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-[#FDF2F4] border border-[#F5D0D8] flex items-center justify-between gap-2 text-xs tabular-nums">
-                    <span className="font-medium text-gray-700">Check-out</span>
-                    <span className="font-semibold text-[#7B1E32]">
-                      {formatStayDate(addMonthsDateString(checkInDate, months))}
-                    </span>
-                  </div>
-                )}
 
                 {dateError && (
                   <p role="alert" className="text-xs font-medium text-red-700 mb-3">
@@ -652,34 +697,47 @@ export default function ListingDetail() {
                   </p>
                 )}
 
-                <div className="bg-[#F8F7F4] rounded-xl p-3.5 mb-4 flex items-center justify-between text-sm tabular-nums">
-                  <span className="text-gray-600">
-                    {formatCurrency(property.price)} &times; {months} {months === 1 ? 'month' : 'months'}
-                  </span>
-                  <span className="font-semibold text-[#0A0A0A]">
-                    {formatCurrency(property.price * months)}
-                  </span>
-                </div>
-
                 <Button
                   type="button"
                   onClick={handleBook}
-                  className="w-full h-12 bg-[#7B1E32] hover:bg-[#9B2C44] active:scale-[0.98] text-white font-semibold text-sm rounded-xl transition-all duration-150 cursor-pointer"
+                  className="w-full h-12 bg-gradient-to-r from-[#7B1E32] to-[#9B2C44] hover:from-[#671628] hover:to-[#7B1E32] active:scale-[0.98] text-white font-semibold text-sm rounded-xl transition-all duration-150 cursor-pointer shadow-sm"
                 >
-                  Book Now
+                  Reserve stay
                 </Button>
 
-                <p className="text-xs text-gray-500 text-center mt-3">
-                  Availability and legal/service fees are verified at checkout before payment.
+                <p className="text-xs text-gray-500 text-center mt-2.5">
+                  You won&apos;t be charged yet
                 </p>
+
+                <div className="mt-4 pt-4 border-t border-gray-100 space-y-2.5 text-sm tabular-nums">
+                  <div className="flex items-center justify-between text-gray-600">
+                    <span>
+                      {formatCurrency(property.price)} &times; {days}{' '}
+                      {days === 1 ? 'day' : 'days'}
+                    </span>
+                    <span className="font-medium text-[#0A0A0A]">
+                      {formatCurrency(property.price * days)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-gray-600 text-xs">
+                    <span>Service &amp; refundable caution</span>
+                    <span>Calculated at checkout</span>
+                  </div>
+                  <div className="flex items-center justify-between pt-2.5 border-t border-gray-100 font-bold text-[#0A0A0A]">
+                    <span>Stay subtotal</span>
+                    <span>{formatCurrency(property.price * days)}</span>
+                  </div>
+                </div>
               </div>
+
+              <OwnerMessageBox property={property} />
 
               <div className="bg-[#F8F7F4] rounded-2xl p-4 border border-gray-200 flex items-center gap-3">
                 <HelpCircle size={18} className="text-[#7B1E32] shrink-0" />
                 <div className="text-xs">
                   <p className="font-semibold text-[#0A0A0A]">Need general support?</p>
                   <Link to="/support" className="text-[#7B1E32] font-semibold hover:underline">
-                    Chat with our Port Harcourt concierge
+                    Chat with our Port Harcourt support team
                   </Link>
                 </div>
               </div>

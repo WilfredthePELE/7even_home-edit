@@ -14,14 +14,18 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useRef, lazy, Suspense, useMemo } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { formatCurrency, useCurrency } from '@/lib/utils/currency';
 
 const SearchMap = lazy(() => import('@/components/SearchMap'));
 
+const MAX_DAILY_PRICE = 500000;
+
 export default function Search() {
+  useCurrency();
   const location = useLocation();
   const initialParams = new URLSearchParams(location.search);
 
-  const [priceRange, setPriceRange] = useState([0, 25000000]);
+  const [priceRange, setPriceRange] = useState([0, MAX_DAILY_PRICE]);
   const [showMap, setShowMap] = useState(false);
   const [desktopSplitMap, setDesktopSplitMap] = useState(true);
   const mapDialog = useRef<HTMLDialogElement>(null);
@@ -88,7 +92,7 @@ export default function Search() {
   } = useProperties({
     q: searchQuery,
     minPrice: priceRange[0],
-    maxPrice: priceRange[1] === 25000000 ? undefined : priceRange[1],
+    maxPrice: priceRange[1] === MAX_DAILY_PRICE ? undefined : priceRange[1],
     beds: bedsCount ?? undefined,
     baths: bathsCount ?? undefined,
     propertyType: activeType || undefined,
@@ -103,7 +107,7 @@ export default function Search() {
     activeType && activeType !== 'All',
     selectedNeighborhood && selectedNeighborhood !== 'All',
     selectedAmenities.length > 0,
-    priceRange[1] < 25000000,
+    priceRange[1] < MAX_DAILY_PRICE,
   ].filter(Boolean).length;
 
   const resetFilters = () => {
@@ -113,7 +117,7 @@ export default function Search() {
     setActiveType(null);
     setSelectedNeighborhood(null);
     setSelectedAmenities([]);
-    setPriceRange([0, 25000000]);
+    setPriceRange([0, MAX_DAILY_PRICE]);
   };
 
   return (
@@ -360,19 +364,19 @@ export default function Search() {
 
                 <div className="space-y-2.5">
                   <label className="text-xs font-semibold text-gray-700 block">
-                    Max Monthly Rate: ₦{(priceRange[1] / 1000000).toFixed(0)}M
+                    Max Daily Rate: {formatCurrency(priceRange[1])}{priceRange[1] >= MAX_DAILY_PRICE ? '+' : ''} / day
                   </label>
                   <Slider
                     value={priceRange}
                     onValueChange={(value) => setPriceRange(Array.isArray(value) ? [...value] : [0, Number(value)])}
                     min={0}
-                    max={25000000}
-                    step={500000}
+                    max={MAX_DAILY_PRICE}
+                    step={25000}
                     className="w-full"
                   />
                   <div className="flex justify-between text-xs font-medium text-gray-600 tabular-nums">
-                    <span>₦0</span>
-                    <span>₦25M+</span>
+                    <span>{formatCurrency(0)}</span>
+                    <span>{formatCurrency(MAX_DAILY_PRICE)}+/day</span>
                   </div>
                 </div>
 

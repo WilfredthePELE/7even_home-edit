@@ -61,11 +61,11 @@ export const config = {
     callbackUrl: optional('GOOGLE_CALLBACK_URL', 'http://localhost:3000/api/auth/google/callback'),
   },
 
-  // Stripe
-  stripe: {
-    secretKey: optional('STRIPE_SECRET_KEY'),
-    webhookSecret: optional('STRIPE_WEBHOOK_SECRET'),
-    publishableKey: optional('STRIPE_PUBLISHABLE_KEY'),
+  // Paystack
+  paystack: {
+    secretKey: optional('PAYSTACK_SECRET_KEY'),
+    webhookSecret: optional('PAYSTACK_WEBHOOK_SECRET'),
+    publicKey: optional('PAYSTACK_PUBLIC_KEY'),
   },
 
   // Email

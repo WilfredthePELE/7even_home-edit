@@ -6,9 +6,10 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, MapPin, Star } from 'lucide-react';
 import { api } from '@/services/api';
-import { formatCurrency } from '@/lib/utils/currency';
+import { formatCurrency, useCurrency } from '@/lib/utils/currency';
 
 export default function Recommendations({ propertyId }: { propertyId: string; title?: string }) {
+  useCurrency();
   const [recs, setRecs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -69,7 +70,7 @@ export default function Recommendations({ propertyId }: { propertyId: string; ti
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
                   <p className="text-sm font-semibold text-[#0A0A0A]">
                     {formatCurrency(p.price)}
-                    <span className="text-xs font-normal text-gray-500"> / year</span>
+                    <span className="text-xs font-normal text-gray-500"> / day</span>
                   </p>
                   {p.rating > 0 && (
                     <span className="flex items-center gap-1 text-xs font-medium text-[#0A0A0A]">

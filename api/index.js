@@ -17,10 +17,10 @@ import {
   broadcastToUsers,
 } from '../server/messaging.js';
 
-const SB = (process.env.SUPABASE_URL || '').replace(/\/rest\/v1\/?$/, '');
-const SK = process.env.SUPABASE_ANON_KEY || '';
-const SRK = process.env.SUPABASE_SERVICE_ROLE_KEY || SK;
-const DSK = process.env.DEEPSEEK_API_KEY || '';
+const SB = (process.env.SUPABASE_URL || '').trim().replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
+const SK = (process.env.SUPABASE_ANON_KEY || '').trim();
+const SRK = (process.env.SUPABASE_SERVICE_ROLE_KEY || SK).trim();
+const DSK = (process.env.DEEPSEEK_API_KEY || '').trim();
 
 const headers = { 'apikey': SK, 'Authorization': `Bearer ${SRK}`, 'Content-Type': 'application/json', 'Accept': 'application/json' };
 
@@ -79,25 +79,98 @@ const app = express();
 app.disable('x-powered-by');
 if(process.env.TRUST_PROXY_HOPS && /^[1-9]$/.test(process.env.TRUST_PROXY_HOPS))app.set('trust proxy',Number(process.env.TRUST_PROXY_HOPS));
 app.use(requestPolicy);
-app.use((req,res,next)=>{ const origin=req.headers.origin; const allowed=(process.env.CLIENT_URL || process.env.APP_URL || '').split(','); if(origin && allowed.includes(origin)){res.header('Access-Control-Allow-Origin',origin);res.header('Vary','Origin');res.header('Access-Control-Allow-Headers','Content-Type,Authorization,Idempotency-Key');res.header('Access-Control-Allow-Methods','GET,POST,PUT,PATCH,DELETE,OPTIONS');} if(req.method==='OPTIONS')return res.sendStatus(204);next(); });
+app.use((req,res,next)=>{ const origin=req.headers.origin; const allowed=(process.env.CLIENT_URL || process.env.APP_URL || '').split(',').map(s=>s.trim()).filter(Boolean); if(origin && allowed.includes(origin)){res.header('Access-Control-Allow-Origin',origin);res.header('Vary','Origin');res.header('Access-Control-Allow-Headers','Content-Type,Authorization,Idempotency-Key');res.header('Access-Control-Allow-Methods','GET,POST,PUT,PATCH,DELETE,OPTIONS');} if(req.method==='OPTIONS')return res.sendStatus(204);next(); });
 mountWebhook(app);
 app.use(express.json({ limit: '2mb' }));
 mountBookings(app);
 app.use('/api/auth',createAuthLimiter());
 app.get('/api/health', (_r, res) => res.json({ status: 'ok' }));
 
+const ALLOWED_ID_TYPES = new Set(['', 'National ID (NIN)', 'International Passport', "Driver's Licence", "Voter's Card", 'Corporate ID']);
+const PROFILE_FIELD_LIMITS = {
+  full_name: 120,
+  phone: 40,
+  avatar_url: 2000,
+  bio: 1000,
+  address: 240,
+  city: 100,
+  nationality: 100,
+  occupation: 120,
+  id_type: 60,
+  id_number: 80,
+  emergency_contact_name: 120,
+  emergency_contact_phone: 40,
+};
+
+function isSafeAvatarUrl(value) {
+  if (!value) return true;
+  if (value.startsWith('/api/uploads/') || value.startsWith('/images/') || value.startsWith('/uploads/')) {
+    return !value.includes('..') && !/[\s<>"'`]/.test(value);
+  }
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+function sanitizeUserProfile(u) {
+  if (!u || typeof u !== 'object') return null;
+  const { password_hash, google_id, ...rest } = u;
+  return {
+    ...rest,
+    id: u.id,
+    email: u.email || '',
+    full_name: u.full_name || '',
+    phone: u.phone || '',
+    avatar_url: u.avatar_url || '',
+    bio: u.bio || '',
+    address: u.address || '',
+    city: u.city || '',
+    nationality: u.nationality || '',
+    occupation: u.occupation || '',
+    id_type: u.id_type || '',
+    id_number: u.id_number || '',
+    emergency_contact_name: u.emergency_contact_name || '',
+    emergency_contact_phone: u.emergency_contact_phone || '',
+    role: u.role || 'user',
+    has_password: Boolean(password_hash),
+  };
+}
+
 app.post('/api/auth/register', async (req, res) => {
   try {
     secret();
     const { email, password, full_name } = req.body;
     if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof password !== 'string' || password.length < 8 || password.length > 128) return res.status(400).json({ error: 'Valid email and password (8–128 characters) required' });
-    const e = await sbFetch(`users?email=eq.${encodeURIComponent(email.toLowerCase().trim())}&select=id&limit=1`);
+    const normalizedEmail = email.toLowerCase().trim();
+    const e = await sbFetch(`users?email=eq.${encodeURIComponent(normalizedEmail)}&select=id&limit=1`);
     const existing = await e.json();
     if (existing.length) return res.status(409).json({ error: 'Email already registered' });
     const id = crypto.randomUUID();
     const pwHash = await hashPw(password);
-    await sbFetch('users', { method: 'POST', body: JSON.stringify({ id, email: email.toLowerCase().trim(), password_hash: pwHash, full_name: full_name || email.split('@')[0], role: 'user' }) });
-    res.status(201).json({ token: sign({ userId: id, email: email.toLowerCase().trim(), role: 'user' }), user: { id, email: email.toLowerCase().trim(), full_name: full_name || '', role: 'user' } });
+    const displayName = (typeof full_name === 'string' && full_name.trim()) ? full_name.trim().slice(0, 120) : normalizedEmail.split('@')[0];
+    const newUser = {
+      id,
+      email: normalizedEmail,
+      password_hash: pwHash,
+      full_name: displayName,
+      phone: '',
+      avatar_url: '',
+      bio: '',
+      address: '',
+      city: '',
+      nationality: '',
+      occupation: '',
+      id_type: '',
+      id_number: '',
+      emergency_contact_name: '',
+      emergency_contact_phone: '',
+      role: 'user',
+    };
+    await sbFetch('users', { method: 'POST', body: JSON.stringify(newUser) });
+    res.status(201).json({ token: sign({ userId: id, email: normalizedEmail, role: 'user' }), user: sanitizeUserProfile(newUser) });
   } catch (err) { console.error(err); res.status(500).json({ error: 'Registration failed' }); }
 });
 
@@ -111,7 +184,7 @@ app.post('/api/auth/login', async (req, res) => {
     const user = users[0];
     if (!user.password_hash) return res.status(401).json({ error: 'Use Google Sign-In' });
     if (!(await comparePw(password, user.password_hash))) return res.status(401).json({ error: 'Invalid email or password' });
-    res.json({ token: sign({ userId: user.id, email: user.email, role: user.role }), user: { id: user.id, email: user.email, full_name: user.full_name, role: user.role } });
+    res.json({ token: sign({ userId: user.id, email: user.email, role: user.role }), user: sanitizeUserProfile(user) });
   } catch (err) { console.error(err); res.status(500).json({ error: 'Login failed' }); }
 });
 
@@ -129,10 +202,10 @@ app.post('/api/auth/change-password',rA,async(req,res)=>{
 
 app.get('/api/auth/me', rA, async (req, res) => {
  try {
-  const r = await sbFetch(`users?id=eq.${req.user.userId}&select=id,email,full_name,role&limit=1`);
+  const r = await sbFetch(`users?id=eq.${encodeURIComponent(req.user.userId)}&select=*&limit=1`);
   const users = await r.json();
   if (!users.length) return res.status(404).json({ error: 'User not found' });
-  res.json({ user: users[0] });
+  res.json({ user: sanitizeUserProfile(users[0]) });
  } catch {res.status(503).json({error:'Account lookup unavailable'});}
 });
 
@@ -155,26 +228,27 @@ app.post('/api/auth/google', async (req, res) => {
       const e = await sbFetch(`users?email=eq.${encodeURIComponent(em)}&select=*&limit=1`);
       const eUsers = await e.json();
       if (eUsers.length) {
+        const nextAvatar = eUsers[0].avatar_url || avatar_url || '';
         await sbFetch(`users?id=eq.${eUsers[0].id}`, {
           method: 'PATCH',
-          body: JSON.stringify({ google_id, avatar_url: avatar_url || undefined, updated_at: new Date().toISOString() }),
+          body: JSON.stringify({ google_id, avatar_url: nextAvatar, updated_at: new Date().toISOString() }),
           headers: { 'Prefer': 'return=minimal' }
         });
-        user = { ...eUsers[0], google_id, avatar_url: avatar_url || eUsers[0].avatar_url };
+        user = { ...eUsers[0], google_id, avatar_url: nextAvatar };
       } else {
         // Create new user
         const id = crypto.randomUUID();
+        user = { id, email: em, password_hash: null, full_name: full_name || em.split('@')[0], phone: '', google_id, avatar_url: avatar_url || '', bio: '', address: '', city: '', nationality: '', occupation: '', id_type: '', id_number: '', emergency_contact_name: '', emergency_contact_phone: '', role: 'user' };
         await sbFetch('users', {
           method: 'POST',
-          body: JSON.stringify({ id, email: em, password_hash: null, full_name: full_name || em.split('@')[0], phone: '', google_id, avatar_url: avatar_url || '', role: 'user' }),
+          body: JSON.stringify(user),
           headers: { 'Prefer': 'return=minimal' }
         });
-        user = { id, email: em, full_name: full_name || em.split('@')[0], role: 'user', avatar_url: avatar_url || '' };
       }
     }
 
     const token = sign({ userId: user.id, email: user.email, role: user.role || 'user' });
-    res.json({ token, user: { id: user.id, email: user.email, full_name: user.full_name, phone: user.phone || '', avatar_url: user.avatar_url || '', role: user.role || 'user' } });
+    res.json({ token, user: sanitizeUserProfile(user) });
   } catch (err) { console.error(err); res.status(500).json({ error: 'Google authentication failed' }); }
 });
 
@@ -362,7 +436,7 @@ app.delete('/api/tours/scene/:sceneId', rA, async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// ── AI: Agentic Chat Concierge ──
+// ── AI: Agentic Chat Assistant ──
 // 7 is a tool-using agent (Hermes-style): she decides when to call
 // search_properties / get_property / get_tour_scenes, the server executes
 // them against Supabase, and results feed back for the final answer.
@@ -379,7 +453,7 @@ const AGENT_TOOLS = [
           neighborhood: { type: 'string', description: 'Port Harcourt area, e.g. Old GRA, Trans Amadi, Woji' },
           minBeds: { type: 'number', description: 'Minimum bedrooms' },
           maxBeds: { type: 'number', description: 'Maximum bedrooms' },
-          maxPrice: { type: 'number', description: 'Maximum annual price in Naira' },
+          maxPrice: { type: 'number', description: 'Maximum daily shortlet rate in Naira' },
           type: { type: 'string', description: 'Property type: Apartment, House, Villa, Duplex, Studio' },
           keywords: { type: 'string', description: 'Any extra preference, e.g. pool, balcony, furnished' },
         },
@@ -416,19 +490,19 @@ const AGENT_TOOLS = [
 async function agentChat(messages) {
   const settings = await getSettingsMap();
   const system = [
-    `You are "7", the 7even Homes concierge in Port Harcourt, Nigeria.`,
+    `You are "7", the 7even Homes personal host assistant in Port Harcourt, Nigeria.`,
     `You are an agent: use the available tools to find properties instead of guessing.`,
     `Always reference properties by their title and include the property id as (id:xxx) so the app can link to them.`,
     ``,
     `CRITICAL: Respond in PLAIN TEXT only. No markdown headers (#), bold (**), italics (*), bullet points (-), or code blocks.`,
-    `Write naturally like a human concierge. Use line breaks to separate sections.`,
+    `Write naturally like a helpful human host. Use line breaks to separate sections.`,
     `Example format:`,
     `I found a wonderful shortlet for you in Port Harcourt!`,
     ``,
     `Executive Apartment, Old GRA (id:abc123)`,
-    `Location: Old GRA, Port Harcourt`,
+     `Location: Old GRA, Port Harcourt`,
     `Type: Apartment`,
-    `Price: ₦5,100,000`,
+    `Rate: ₦145,000 / day`,
     `Bedrooms: 3 | Bathrooms: 2`,
     `Size: 1,400 sq ft`,
     ``,
@@ -559,14 +633,14 @@ app.post('/api/ai/chat', async (req, res) => {
         if (lastMsg.includes('old gra') && !p.neighborhood.toLowerCase().includes('old gra')) return false;
         if (lastMsg.includes('woji') && !p.neighborhood.toLowerCase().includes('woji')) return false;
         if (lastMsg.includes('trans amadi') && !p.neighborhood.toLowerCase().includes('trans amadi')) return false;
-        if (lastMsg.includes('under 5') && Number(p.price) > 5000000) return false;
+        if ((lastMsg.includes('under 200') || lastMsg.includes('under ₦200') || lastMsg.includes('budget')) && Number(p.price) > 200000) return false;
         if (lastMsg.includes('villa') && p.type.toLowerCase() !== 'villa') return false;
         if (lastMsg.includes('apartment') && p.type.toLowerCase() !== 'apartment') return false;
         return true;
       }).slice(0, 3);
       const list = matches.length ? matches : catalog.slice(0, 3);
-      const lines = list.map(p => `${p.title} (id:${p.id})\nLocation: ${p.neighborhood}, Port Harcourt | Type: ${p.type} | ₦${Number(p.price).toLocaleString()} | ${p.beds} beds`);
-      return res.json({ reply: `Here are available properties in Port Harcourt:\n\n${lines.join('\n\n')}` });
+      const lines = list.map(p => `${p.title} (id:${p.id})\nLocation: ${p.neighborhood}, Port Harcourt | Type: ${p.type} | ₦${Number(p.price).toLocaleString()} / day | ${p.beds} beds`);
+      return res.json({ reply: `Here are available daily shortlets in Port Harcourt:\n\n${lines.join('\n\n')}` });
     }
     const reply = await agentChat(messages);
     res.json({ reply });
@@ -705,31 +779,48 @@ app.get('/api/admin/leads', rA, rAd, async (_r, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// ── User profile (self) ──
+// ── User profile & credentials (self) ──
 app.get('/api/users/me', rA, async (req, res) => {
   try {
-    const r = await sbFetch(`users?id=eq.${req.user.userId}&select=id,email,full_name,phone,avatar_url,role,created_at&limit=1`);
+    const r = await sbFetch(`users?id=eq.${encodeURIComponent(req.user.userId)}&select=*&limit=1`);
     const users = await r.json();
     if (!users.length) return res.status(404).json({ error: 'User not found' });
-    res.json({ user: users[0] });
+    res.json({ user: sanitizeUserProfile(users[0]) });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 app.put('/api/users/me', rA, async (req, res) => {
   try {
-    const { full_name, phone, avatar_url } = req.body;
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+      return res.status(400).json({ error: 'Invalid profile payload' });
+    }
     const updates = { updated_at: new Date().toISOString() };
-    if (full_name !== undefined) updates.full_name = String(full_name);
-    if (phone !== undefined) updates.phone = String(phone);
-    if (avatar_url !== undefined) updates.avatar_url = String(avatar_url);
-    await sbFetch(`users?id=eq.${req.user.userId}`, {
+    for (const [field, maxLen] of Object.entries(PROFILE_FIELD_LIMITS)) {
+      if (req.body[field] === undefined) continue;
+      if (typeof req.body[field] !== 'string') {
+        return res.status(400).json({ error: `Invalid value for ${field}` });
+      }
+      const trimmed = req.body[field].trim();
+      if (trimmed.length > maxLen) {
+        return res.status(400).json({ error: `${field} must be ${maxLen} characters or fewer` });
+      }
+      if (field === 'avatar_url' && !isSafeAvatarUrl(trimmed)) {
+        return res.status(400).json({ error: 'Profile photo URL must use http(s) or a valid uploaded image path' });
+      }
+      if (field === 'id_type' && !ALLOWED_ID_TYPES.has(trimmed)) {
+        return res.status(400).json({ error: 'Please select a valid identification type' });
+      }
+      updates[field] = trimmed;
+    }
+
+    await sbFetch(`users?id=eq.${encodeURIComponent(req.user.userId)}`, {
       method: 'PATCH',
       body: JSON.stringify(updates),
       headers: { 'Prefer': 'return=minimal' }
     });
-    const r = await sbFetch(`users?id=eq.${req.user.userId}&select=id,email,full_name,phone,avatar_url,role&limit=1`);
+    const r = await sbFetch(`users?id=eq.${encodeURIComponent(req.user.userId)}&select=*&limit=1`);
     const users = await r.json();
-    res.json({ user: users[0] || updates });
+    res.json({ user: users.length ? sanitizeUserProfile(users[0]) : sanitizeUserProfile({ id: req.user.userId, email: req.user.email, role: req.user.role, ...updates }) });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
@@ -1107,16 +1198,45 @@ app.post('/api/upload-video', rA, express.raw({ type: ['video/webm', 'video/mp4'
   }
 });
 
-// POST /api/upload — upload images to Supabase Storage
+const localImageUploads = new Map();
+const MAX_LOCAL_IMAGE_UPLOADS = 60;
+
+// GET /api/uploads/:filename — serve locally stored preview image uploads
+app.get('/api/uploads/:filename', (req, res) => {
+  const filename = String(req.params.filename || '');
+  if (!/^[a-zA-Z0-9._-]+$/.test(filename)) {
+    return res.status(400).json({ error: 'Invalid upload filename' });
+  }
+  const entry = localImageUploads.get(filename);
+  if (!entry) {
+    return res.status(404).json({ error: 'Uploaded image not found' });
+  }
+  res.setHeader('Content-Type', entry.contentType);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(entry.buffer);
+});
+
+// POST /api/upload — upload images to Supabase Storage or bounded preview store
 app.post('/api/upload', rA, express.raw({ type: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], limit: '4mb' }), async (req, res) => {
   try {
     const file = req.body;
     if(!Buffer.isBuffer(file)||!file.length)return res.status(415).json({error:'Supported image data required'});
-    const contentType = req.headers['content-type'] || 'image/jpeg';
+    const contentType = String(req.headers['content-type'] || 'image/jpeg').split(';')[0].trim().toLowerCase();
     const signatures={ 'image/jpeg':file[0]===255&&file[1]===216&&file[2]===255,'image/png':file.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])),'image/gif':/^GIF8[79]a$/.test(file.subarray(0,6).toString()),'image/webp':file.subarray(0,4).toString()==='RIFF'&&file.subarray(8,12).toString()==='WEBP'};
     if(!signatures[contentType])return res.status(415).json({error:'File contents do not match a supported image type'});
     const ext = contentType.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
-    const filename = `pano-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
+    const filename = `img-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
+
+    if (!SB || !SRK) {
+      if (localImageUploads.size >= MAX_LOCAL_IMAGE_UPLOADS) {
+        const oldestKey = localImageUploads.keys().next().value;
+        if (oldestKey) localImageUploads.delete(oldestKey);
+      }
+      localImageUploads.set(filename, { buffer: Buffer.from(file), contentType });
+      const localUrl = `/api/uploads/${filename}`;
+      return res.json({ urls: [localUrl], url: localUrl, filename });
+    }
 
     const uploadRes = await fetch(`${SB}/storage/v1/object/property-images/${filename}`, {
       method: 'POST',

@@ -150,7 +150,7 @@ export default function NewProperty() {
                         <div className="space-y-4">
                            <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Amenities Showcase</label>
                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                              {['Private Pool', 'Wine Cellar', 'Smart Home', 'Terrace', 'Concierge', 'Home Theater', 'Direct Elevator', 'Library'].map((amenity) => (
+                              {['Private Pool', 'Wine Cellar', 'Smart Home', 'Terrace', 'Guest Support', 'Home Theater', 'Direct Elevator', 'Library'].map((amenity) => (
                                  <div key={amenity} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:border-primary/30 cursor-pointer transition-all">
                                     <div className="w-4 h-4 rounded border border-slate-300" />
                                     <span className="text-sm font-medium text-slate-600">{amenity}</span>
@@ -273,7 +273,7 @@ export default function NewProperty() {
                               </div>
                            </div>
                            <div className="flex gap-4">
-                              <span className="text-xs font-bold px-3 py-1 bg-white rounded-full border border-slate-200">$12,500/mo</span>
+                              <span className="text-xs font-bold px-3 py-1 bg-white rounded-full border border-slate-200">₦145,000/day</span>
                               <span className="text-xs font-bold px-3 py-1 bg-white rounded-full border border-slate-200">3 Beds</span>
                               <span className="text-xs font-bold px-3 py-1 bg-white rounded-full border border-slate-200">Triplex</span>
                            </div>

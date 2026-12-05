@@ -5,10 +5,11 @@ import { mockSbFetch } from './mock-supabase.js';
 
 const DEV_JWT_SECRET = crypto.randomBytes(32).toString('hex');
 
-export const sbUrl = () => (process.env.SUPABASE_URL || '').replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
-export const serviceKey = () => process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+export const sbUrl = () => (process.env.SUPABASE_URL || '').trim().replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
+export const anonKey = () => (process.env.SUPABASE_ANON_KEY || '').trim();
+export const serviceKey = () => (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 export function secret() {
-  const value = process.env.JWT_SECRET;
+  const value = (process.env.JWT_SECRET || '').trim();
   if (!value && (!sbUrl() || !serviceKey()) && process.env.NODE_ENV !== 'production') {
     return DEV_JWT_SECRET;
   }
@@ -19,7 +20,7 @@ export async function sbFetch(path, options = {}) {
   if (!sbUrl() || !serviceKey()) return mockSbFetch(path, options);
   const response = await fetch(`${sbUrl()}/rest/v1/${path}`, {
     ...options, signal: options.signal || AbortSignal.timeout(15000),
-    headers: { apikey: process.env.SUPABASE_ANON_KEY || serviceKey(), Authorization: `Bearer ${serviceKey()}`, 'Content-Type': 'application/json', Accept: 'application/json', ...options.headers },
+    headers: { apikey: anonKey() || serviceKey(), Authorization: `Bearer ${serviceKey()}`, 'Content-Type': 'application/json', Accept: 'application/json', ...options.headers },
   });
   if (!response.ok) {
     const detail = await response.json().catch(() => ({}));
@@ -43,7 +44,7 @@ export async function comparePw(password, stored) {
 }
 export async function verifiedSupabaseUser(token) {
   if (!token || !sbUrl()) return null;
-  const r=await fetch(`${sbUrl()}/auth/v1/user`,{headers:{apikey:process.env.SUPABASE_ANON_KEY || serviceKey(),Authorization:`Bearer ${token}`},signal:AbortSignal.timeout(10000)});
+  const r=await fetch(`${sbUrl()}/auth/v1/user`,{headers:{apikey:anonKey() || serviceKey(),Authorization:`Bearer ${token}`},signal:AbortSignal.timeout(10000)});
   if (!r.ok) return null;
   const user=await r.json();
   return user.id && user.email && user.email_confirmed_at ? user : null;

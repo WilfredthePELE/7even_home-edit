@@ -2,7 +2,7 @@ import { useRef, useState, type MouseEvent, type TouchEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Star, Bookmark, ImageOff, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Property } from '@/lib/data';
-import { formatCurrency } from '@/lib/utils/currency';
+import { formatCurrency, useCurrency } from '@/lib/utils/currency';
 import './property-card.css';
 
 function savedIds(): string[] {
@@ -21,6 +21,7 @@ export default function PropertyCard({
   property: Property;
   layout?: 'vertical' | 'horizontal';
 }) {
+  useCurrency();
   const [saved, setSaved] = useState(() => savedIds().includes(property.id));
   const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
   const [photoIdx, setPhotoIdx] = useState(0);
@@ -169,7 +170,7 @@ export default function PropertyCard({
 
           <div className="property-card-price">
             <strong>{formatCurrency(property.price)}</strong>
-            <span>/ month</span>
+            <span>/ day</span>
           </div>
           <p className="property-card-fees">Additional fees shown before booking</p>
         </div>

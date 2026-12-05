@@ -151,7 +151,7 @@ export default function Home() {
       {/* Discovery Header + Integrated Search */}
       <section className="pt-[68px] sm:pt-[80px] pb-2 sm:pb-3.5 bg-[#FDFDFC]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="sr-only">7even Homes — Curated Shortlets and Residential Stays</h1>
+          <h1 className="sr-only">7even Homes — Curated Daily Shortlets and Residential Stays</h1>
           <SearchBar />
         </div>
       </section>
@@ -253,7 +253,7 @@ export default function Home() {
                     Popular homes in Port Harcourt
                   </h2>
                   <p className="text-sm text-gray-600 mt-0.5">
-                    Freshly inspected apartments and residences ready for move-in
+                    Freshly inspected shortlet apartments and residences available per day
                   </p>
                 </div>
                 <Link
@@ -341,7 +341,7 @@ export default function Home() {
                 7even Hosting Network
               </p>
               <h2 className="font-heading text-3xl sm:text-5xl font-bold tracking-tight leading-[1.12] text-white">
-                Earn with your rental property today.
+                Earn daily with your shortlet property.
               </h2>
               <p className="text-rose-50/90 text-base leading-relaxed max-w-md">
                 We take care of guest screening, housekeeping, and preventive maintenance so you can earn reliably from your Port Harcourt home.
@@ -683,9 +683,9 @@ export default function Home() {
                           onChange={(e) => setHostingForm({ ...hostingForm, leaseType: e.target.value })}
                           className="w-full h-11 bg-[#FDFDFC] text-base sm:text-sm px-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#7B1E32]"
                         >
-                          <option value="Shortlet">Shortlet (Daily / Monthly)</option>
-                          <option value="Long-term">Long-term (Yearly)</option>
-                          <option value="Hybrid">Both Shortlet &amp; Long-term</option>
+                          <option value="Shortlet">Shortlet (Per Day)</option>
+                          <option value="Long-term">Extended Stay</option>
+                          <option value="Hybrid">Both Daily Shortlet &amp; Extended</option>
                         </select>
                       </div>
                     </div>

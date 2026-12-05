@@ -82,7 +82,7 @@ export function getApartmentReviews(property: Property): GuestReview[] {
       tenure: '5 years on 7even Homes',
       rating: 5,
       dateLabel: '3 weeks ago',
-      stayLength: 'Stayed a few nights',
+      stayLength: 'Stayed a few days',
       comment: 'Great host, I’d recommend his place.',
     },
     {
@@ -91,7 +91,7 @@ export function getApartmentReviews(property: Property): GuestReview[] {
       tenure: '12 years on 7even Homes',
       rating: 5,
       dateLabel: 'October 2026',
-      stayLength: 'Stayed a few nights',
+      stayLength: 'Stayed a few days',
       comment: `I loved my stay at the ${unitWord} and had all I needed to make my stay comfortable. Response to phone call and messages was instant. Will definitely stay at the ${unitWord} when next I visit`,
       expandable: true,
     },
@@ -101,7 +101,7 @@ export function getApartmentReviews(property: Property): GuestReview[] {
       tenure: '1 month on 7even Homes',
       rating: 5,
       dateLabel: 'October 2026',
-      stayLength: 'Stayed a few nights',
+      stayLength: 'Stayed a few days',
       comment: 'Great place! Great host and management. I enjoyed my stay!',
     },
     {

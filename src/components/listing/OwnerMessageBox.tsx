@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Loader2, MessageSquare, Send, Shield, Lock } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Loader2, MessageSquare, Send, ShieldCheck } from 'lucide-react';
 import { Property } from '@/lib/data';
 import { getHostDisplayName } from '@/lib/listingExtras';
 import { api } from '@/services/api';
+import { subscribeMessengerSocket } from '@/services/messengerSocket';
 import { cn } from '@/lib/utils';
 
 interface ChatMessage {
@@ -13,12 +14,6 @@ interface ChatMessage {
   content: string;
   created_at: string;
 }
-
-const QUICK_PROMPTS = [
-  'Is this residence available for my dates?',
-  'Can I schedule a tour or inspection?',
-  'Are power and estate fees included?',
-];
 
 function safeAvatarUrl(url?: string): string {
   if (!url || typeof url !== 'string') return '';
@@ -36,25 +31,19 @@ function formatMessageTime(iso?: string): string {
   return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
+/**
+ * Strictly renders ONLY when the signed-in guest has an active paid stay
+ * for this residence. Pre-payment visitors and unpaid bookings never see this box.
+ */
 export default function OwnerMessageBox({ property }: { property: Property }) {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const hostName = getHostDisplayName(property);
-  const hostAvatar = safeAvatarUrl(property.host?.avatar);
-  const draftKey = `7even_owner_msg_draft_${property.id}`;
+  const repName = getHostDisplayName(property);
+  const repAvatar = safeAvatarUrl(property.host?.avatar);
 
   const [loggedIn, setLoggedIn] = useState<boolean>(() => api.isLoggedIn());
   const [userId, setUserId] = useState<string | null>(() => api.getStoredUser()?.id ?? null);
-  const [loading, setLoading] = useState<boolean>(() => api.isLoggedIn());
-  const [isOwner, setIsOwner] = useState(false);
+  const [conversation, setConversation] = useState<any | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [draft, setDraft] = useState<string>(() => {
-    try {
-      return sessionStorage.getItem(draftKey) || '';
-    } catch {
-      return '';
-    }
-  });
+  const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -72,51 +61,57 @@ export default function OwnerMessageBox({ property }: { property: Property }) {
 
   useEffect(() => {
     setAvatarFailed(false);
-    try {
-      setDraft(sessionStorage.getItem(draftKey) || '');
-    } catch {
-      setDraft('');
-    }
-  }, [property.id, draftKey]);
+  }, [property.id]);
 
   useEffect(() => {
     if (!loggedIn || !property?.id) {
-      setLoading(false);
+      setConversation(null);
       setMessages([]);
-      setIsOwner(false);
       return;
     }
 
     let cancelled = false;
-    let firstLoad = true;
 
-    const loadConversation = async () => {
-      if (firstLoad) setLoading(true);
+    const loadPaidConversation = async () => {
       try {
         const res = await api.getPropertyMessages(property.id);
         if (cancelled) return;
-        setMessages(Array.isArray(res.messages) ? res.messages : []);
-        setIsOwner(Boolean(res.isOwner));
-        setError('');
-      } catch (err: any) {
-        if (!cancelled && firstLoad) {
-          setError(err?.message || 'Unable to load conversation with owner.');
+        if (res.isOwner || !res.conversation) {
+          setConversation(null);
+          setMessages([]);
+          return;
         }
-      } finally {
-        if (!cancelled && firstLoad) {
-          setLoading(false);
-          firstLoad = false;
+        setConversation(res.conversation);
+        setMessages(Array.isArray(res.messages) ? res.messages : []);
+        setError('');
+      } catch {
+        // 403 when unpaid / no active paid stay -> keep completely hidden
+        if (!cancelled) {
+          setConversation(null);
+          setMessages([]);
         }
       }
     };
 
-    loadConversation();
-    const timer = window.setInterval(loadConversation, 8000);
+    loadPaidConversation();
     return () => {
       cancelled = true;
-      window.clearInterval(timer);
     };
-  }, [loggedIn, property.id]);
+  }, [loggedIn, property?.id]);
+
+  useEffect(() => {
+    if (!conversation?.id) return;
+    return subscribeMessengerSocket((evt) => {
+      if (evt.type === 'message:created' && evt.conversationId === conversation.id) {
+        setMessages((prev) =>
+          prev.some((m) => m.id === evt.message.id) ? prev : [...prev, evt.message]
+        );
+      } else if (evt.type === 'conversation:cleared' && evt.conversationId === conversation.id) {
+        setConversation(null);
+        setMessages([]);
+      }
+    });
+  }, [conversation?.id]);
 
   useEffect(() => {
     const el = threadRef.current;
@@ -124,60 +119,24 @@ export default function OwnerMessageBox({ property }: { property: Property }) {
     el.scrollTop = el.scrollHeight;
   }, [messages.length]);
 
-  const handleDraftChange = (value: string) => {
-    setDraft(value);
-    if (error) setError('');
-    try {
-      if (value) sessionStorage.setItem(draftKey, value);
-      else sessionStorage.removeItem(draftKey);
-    } catch {
-      /* ignore storage failure */
-    }
-  };
-
-  useEffect(() => {
-    if (location.hash === '#owner-message-area') {
-      const t = window.setTimeout(() => {
-        document.getElementById('owner-message-area')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        document.getElementById('owner-message-input')?.focus({ preventScroll: true });
-      }, 250);
-      return () => window.clearTimeout(t);
-    }
-  }, [location.hash]);
+  if (!loggedIn || !conversation) {
+    return null;
+  }
 
   const handleSend = async (e?: React.FormEvent) => {
     e?.preventDefault();
     const text = draft.trim();
-    if (!text) return;
-
-    if (!api.isLoggedIn()) {
-      try {
-        sessionStorage.setItem(draftKey, text);
-      } catch {
-        /* ignore */
-      }
-      const returnPath = `${location.pathname}${location.search}#owner-message-area`;
-      navigate(`/login?returnTo=${encodeURIComponent(returnPath)}`);
-      return;
-    }
-
-    if (sending || isOwner) return;
+    if (!text || sending) return;
     setSending(true);
     setError('');
     try {
       const res = await api.sendPropertyMessage(property.id, text);
       if (res.message) {
-        setMessages((prev) => {
-          if (prev.some((m) => m.id === res.message.id)) return prev;
-          return [...prev, res.message];
-        });
+        setMessages((prev) =>
+          prev.some((m) => m.id === res.message.id) ? prev : [...prev, res.message]
+        );
       }
       setDraft('');
-      try {
-        sessionStorage.removeItem(draftKey);
-      } catch {
-        /* ignore */
-      }
     } catch (err: any) {
       setError(err?.message || 'Could not send message. Please try again.');
     } finally {
@@ -191,74 +150,47 @@ export default function OwnerMessageBox({ property }: { property: Property }) {
       aria-labelledby="owner-message-heading"
       className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm space-y-4 scroll-mt-24"
     >
-      {/* Header */}
       <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-gray-100">
         <div className="flex items-center gap-3 min-w-0">
-          {hostAvatar && !avatarFailed ? (
+          {repAvatar && !avatarFailed ? (
             <img
-              src={hostAvatar}
-              alt={hostName}
+              src={repAvatar}
+              alt={repName}
               referrerPolicy="no-referrer"
               onError={() => setAvatarFailed(true)}
               className="w-10 h-10 rounded-full object-cover border border-gray-200 shrink-0"
             />
           ) : (
             <div className="w-10 h-10 rounded-full bg-[#7B1E32] text-white flex items-center justify-center text-sm font-heading font-bold shrink-0">
-              {hostName.charAt(0).toUpperCase()}
+              {repName.charAt(0).toUpperCase()}
             </div>
           )}
           <div className="min-w-0">
             <h3 id="owner-message-heading" className="font-heading text-base font-bold text-[#0A0A0A] truncate">
-              Message {hostName}
+              {repName}
             </h3>
-            <p className="text-xs text-gray-500 truncate">
-              Owner · Replies within 1 hr
+            <p className="text-xs text-[#7B1E32] font-semibold truncate">
+              Apartment Representative · Paid Stay Active
             </p>
           </div>
         </div>
-        <MessageSquare size={18} className="text-[#7B1E32] shrink-0" aria-hidden="true" />
+        <Link
+          to={`/messages?bookingId=${encodeURIComponent(conversation.booking_id)}`}
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#7B1E32] hover:underline shrink-0"
+        >
+          <span>Full chat</span>
+          <ArrowUpRight size={14} />
+        </Link>
       </div>
 
-      {/* Conversation Thread */}
       <div
         ref={threadRef}
-        className="bg-[#F8F7F4] border border-gray-200/80 rounded-xl p-3.5 min-h-[150px] max-h-[260px] overflow-y-auto overscroll-contain space-y-2.5"
+        className="bg-[#F8F7F4] border border-gray-200/80 rounded-xl p-3.5 min-h-[140px] max-h-[240px] overflow-y-auto overscroll-contain space-y-2.5"
       >
-        {loading ? (
-          <div className="h-[120px] flex flex-col items-center justify-center gap-2 text-xs text-gray-500">
-            <Loader2 size={18} className="animate-spin text-[#7B1E32]" />
-            <span>Loading conversation...</span>
-          </div>
-        ) : isOwner ? (
-          <div className="py-4 text-center space-y-3">
-            <p className="text-xs text-gray-700 leading-relaxed">
-              You manage this residence. Open your host inbox to view and reply to guest messages.
-            </p>
-            <Link
-              to="/host/messages"
-              className="inline-flex items-center justify-center h-10 px-4 rounded-xl bg-[#7B1E32] hover:bg-[#9B2C44] text-white text-xs font-semibold transition-colors whitespace-nowrap"
-            >
-              Open Host Messages
-            </Link>
-          </div>
-        ) : messages.length === 0 ? (
-          <div className="space-y-3 py-1">
-            <p className="text-xs text-gray-600 leading-relaxed">
-              Ask {hostName} directly about {property.title}, check-in times, or inspection availability. Messages stay in your 7even account.
-            </p>
-            <div className="flex flex-col gap-1.5">
-              {QUICK_PROMPTS.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  onClick={() => handleDraftChange(prompt)}
-                  className="text-left px-3 py-2 rounded-xl bg-white border border-gray-200 hover:border-[#7B1E32] hover:text-[#7B1E32] text-xs font-medium text-gray-700 transition-colors cursor-pointer"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
-          </div>
+        {messages.length === 0 ? (
+          <p className="text-xs text-gray-600 leading-relaxed py-2">
+            Your payment is confirmed. Message your Apartment Representative here for check-in coordination and apartment assistance.
+          </p>
         ) : (
           messages.map((msg) => {
             const fromGuest = userId ? msg.sender_id === userId : true;
@@ -278,7 +210,7 @@ export default function OwnerMessageBox({ property }: { property: Property }) {
                   <p>{msg.content}</p>
                 </div>
                 <span className="text-[11px] text-gray-500 mt-1 px-1 tabular-nums">
-                  {fromGuest ? 'You' : hostName} · {formatMessageTime(msg.created_at)}
+                  {fromGuest ? 'You' : repName} · {formatMessageTime(msg.created_at)}
                 </span>
               </div>
             );
@@ -286,65 +218,52 @@ export default function OwnerMessageBox({ property }: { property: Property }) {
         )}
       </div>
 
-      {/* Message Composer */}
-      {!isOwner && (
-        <form onSubmit={handleSend} className="space-y-2.5">
-          <label htmlFor="owner-message-input" className="sr-only">
-            Message to {hostName}
-          </label>
-          <textarea
-            id="owner-message-input"
-            rows={2}
-            maxLength={2000}
-            value={draft}
-            disabled={sending}
-            onChange={(e) => handleDraftChange(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                void handleSend();
-              }
-            }}
-            placeholder={`Write a message to ${hostName}...`}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-base sm:text-sm text-[#0A0A0A] placeholder:text-gray-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E32]/25 focus:border-[#7B1E32] resize-none bg-white"
-          />
+      <form onSubmit={handleSend} className="space-y-2.5">
+        <label htmlFor="owner-message-input" className="sr-only">
+          Message Apartment Representative {repName}
+        </label>
+        <textarea
+          id="owner-message-input"
+          rows={2}
+          maxLength={2000}
+          value={draft}
+          disabled={sending}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            if (error) setError('');
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              void handleSend();
+            }
+          }}
+          placeholder={`Message ${repName} (Apartment Representative)...`}
+          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-base sm:text-sm text-[#0A0A0A] placeholder:text-gray-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7B1E32]/25 focus:border-[#7B1E32] resize-none bg-white"
+        />
 
-          {error && (
-            <p role="alert" className="text-xs font-medium text-red-700">
-              {error}
-            </p>
-          )}
+        {error && (
+          <p role="alert" className="text-xs font-medium text-red-700">
+            {error}
+          </p>
+        )}
 
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-[11px] text-gray-500 flex items-center gap-1.5 min-w-0">
-              {loggedIn ? (
-                <>
-                  <Shield size={13} className="text-[#7B1E32] shrink-0" aria-hidden="true" />
-                  <span className="truncate">In-app protected chat</span>
-                </>
-              ) : (
-                <>
-                  <Lock size={13} className="text-[#7B1E32] shrink-0" aria-hidden="true" />
-                  <span className="truncate">Sign in to message owner</span>
-                </>
-              )}
-            </p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[11px] text-gray-500 flex items-center gap-1.5 min-w-0">
+            <ShieldCheck size={13} className="text-[#7B1E32] shrink-0" aria-hidden="true" />
+            <span className="truncate">Clears automatically when stay ends</span>
+          </p>
 
-            <button
-              type="submit"
-              disabled={sending || !draft.trim()}
-              className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-[#7B1E32] hover:bg-[#9B2C44] active:scale-[0.98] disabled:opacity-45 text-white text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0"
-            >
-              {sending ? (
-                <Loader2 size={14} className="animate-spin" />
-              ) : (
-                <Send size={14} />
-              )}
-              <span>{loggedIn ? (sending ? 'Sending...' : 'Send') : 'Sign in to send'}</span>
-            </button>
-          </div>
-        </form>
-      )}
+          <button
+            type="submit"
+            disabled={sending || !draft.trim()}
+            className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-[#7B1E32] hover:bg-[#9B2C44] active:scale-[0.98] disabled:opacity-45 text-white text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+            <span>{sending ? 'Sending...' : 'Send'}</span>
+          </button>
+        </div>
+      </form>
     </section>
   );
 }

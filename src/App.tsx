@@ -4,8 +4,9 @@ import RouteBoundary from '@/components/RouteBoundary';
  * App.tsx — 7even Homes Router
  * Public routes + admin + host dashboard routes
  */
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import SevenSplash from '@/components/SevenSplash';
 
 function lazyWithRetry<T extends ComponentType<any>>(
   loader: () => Promise<{ default: T }>
@@ -32,8 +33,10 @@ import BecomeHost from '@/pages/BecomeHost';
 import Login from '@/pages/Login';
 import Support from '@/pages/Support';
 import UserDashboard from '@/pages/UserDashboard';
+import Onboarding from '@/pages/Onboarding';
 
 const ListingDetail = lazyWithRetry(() => import('@/pages/ListingDetail'));
+const Messages = lazyWithRetry(() => import('@/pages/Messages'));
 import AdminLayout from '@/components/layout/AdminLayout';
 const AdminLogin = lazyWithRetry(() => import('@/pages/admin/AdminLogin'));
 const AdminDashboard = lazyWithRetry(() => import('@/pages/admin/AdminDashboard'));
@@ -89,9 +92,13 @@ function HostGuard({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const [showSplash, setShowSplash] = useState(
+    () => typeof window !== 'undefined' && window.location.pathname === '/'
+  );
+
   return (
     <>
-
+      {showSplash && <SevenSplash onFinish={() => setShowSplash(false)} />}
       <RouteBoundary><Suspense fallback={<main role="status" className="min-h-screen grid place-items-center text-primary">Loading your page…</main>}><MotionConfig reducedMotion="user"><GoogleMapsWrapper>
         <Router>
           <ScrollToTop />
@@ -102,10 +109,14 @@ export default function App() {
               <Route path="/listing/:id" element={<ListingDetail />} />
               <Route path="/checkout/:id" element={<Checkout />} />
               <Route path="/bookings" element={<MyBookings />} />
+              <Route path="/messages" element={<Messages />} />
               <Route path="/become-host" element={<BecomeHost />} />
               <Route path="/login" element={<Login />} />
               <Route path="/support" element={<Support />} />
+              <Route path="/onboarding" element={<Onboarding />} />
+              <Route path="/onboarding/:step" element={<Onboarding />} />
               <Route path="/dashboard" element={<UserDashboard />} />
+              <Route path="/dashboard/:userId" element={<UserDashboard />} />
 
               {/* Legacy admin page */}
               <Route path="/admin-old" element={<Navigate to="/admin" replace />} />

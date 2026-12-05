@@ -1,6 +1,6 @@
 /** @license Apache-2.0 */
 /**
- * AdminLeads — view leads captured by the AI chat concierge.
+ * AdminLeads — view leads captured by the AI chat assistant.
  */
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
@@ -33,7 +33,7 @@ export default function AdminLeads() {
         <div>
           <span className="text-[10px] font-black uppercase tracking-[0.2em] text-rose-900">Lead Capture</span>
           <h1 className="text-2xl font-black text-[#0c0d12] tracking-tight mt-1">Leads</h1>
-          <p className="text-sm text-gray-500 font-medium mt-0.5">{leads.length} captured via AI concierge</p>
+          <p className="text-sm text-gray-500 font-medium mt-0.5">{leads.length} captured via AI assistant</p>
         </div>
         <button onClick={load}
           className="h-10 px-4 border border-gray-200 text-gray-600 hover:bg-gray-50 font-black text-[11px] uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 cursor-pointer">
@@ -67,7 +67,7 @@ export default function AdminLeads() {
           <TrendingUp size={40} className="text-gray-300 mx-auto mb-3" />
           <h3 className="text-base font-black text-gray-500">No leads yet</h3>
           <p className="text-sm text-gray-400 font-medium mt-1">
-            Leads captured by the AI chat concierge will appear here.
+            Leads captured by the AI chat assistant will appear here.
           </p>
         </motion.div>
       ) : (

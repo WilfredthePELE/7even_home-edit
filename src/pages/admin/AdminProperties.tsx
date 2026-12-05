@@ -117,7 +117,7 @@ export default function AdminProperties() {
                 <div className="flex items-center gap-4 sm:text-right">
                   <div className="text-right">
                     <p className="text-sm font-black text-[#0c0d12]">{fmt(prop.price)}</p>
-                    <p className="text-[10px] text-gray-500 font-medium">/yr</p>
+                    <p className="text-[10px] text-gray-500 font-medium">/day</p>
                   </div>
                   <div className="flex items-center gap-1">
                     <button onClick={() => toggleStatus(prop.id, prop.status)}

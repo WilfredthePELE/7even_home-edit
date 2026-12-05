@@ -509,7 +509,7 @@ export default function Admin() {
                   <div className="p-8 bg-gray-50 rounded-3xl border border-gray-100">
                     <h4 className="text-xs font-black uppercase tracking-widest mb-6">Amenity Authorization</h4>
                     <div className="grid grid-cols-1 gap-3">
-                      {['Executive Workspace', 'Swimming Pool', 'Private Cinema', 'Smart Home Network', 'Concierge Service', 'Private Elevator', 'Rooftop Lounge', 'Fitness Center', 'Underground Parking'].map(amenity => (
+                      {['Executive Workspace', 'Swimming Pool', 'Private Cinema', 'Smart Home Network', '24/7 Guest Support', 'Private Elevator', 'Rooftop Lounge', 'Fitness Center', 'Underground Parking'].map(amenity => (
                         <label key={amenity} className="flex items-center gap-3 cursor-pointer group">
                           <input
                             type="checkbox"
@@ -586,7 +586,7 @@ export default function Admin() {
                         <div className="space-y-1">
                           <h4 className="text-xl font-black uppercase tracking-tight">{prop.title}</h4>
                           <p className="text-[10px] font-black uppercase tracking-widest text-rose-900">{prop.neighborhood} — {prop.type}</p>
-                          <p className="text-2xl font-black tracking-tighter">{formatCurrency(prop.price)} <span className="text-xs text-gray-400 font-medium">/ year</span></p>
+                          <p className="text-2xl font-black tracking-tighter">{formatCurrency(prop.price)} <span className="text-xs text-gray-400 font-medium">/ day</span></p>
                         </div>
                       </div>
 

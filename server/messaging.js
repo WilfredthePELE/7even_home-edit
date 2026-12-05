@@ -88,7 +88,12 @@ export function attachMessagingWebSocket(httpServer) {
       ws.ping();
     }
   }, 30000);
+  heartbeat.unref?.();
 
+  httpServer.on('close', () => {
+    clearInterval(heartbeat);
+    wss.close();
+  });
   wss.on('close', () => clearInterval(heartbeat));
 
   wss.on('connection', (ws) => {

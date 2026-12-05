@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Star, ShieldCheck, Briefcase, Sparkles, Clock, Shield, AlertCircle, CalendarClock, X, Send, Loader2, CheckCircle2
+  Star, ShieldCheck, Briefcase, Sparkles, Clock, Shield, AlertCircle, CalendarClock, X, MessageSquare
 } from 'lucide-react';
 import { Property } from '@/lib/data';
 import { getHostDisplayName } from '@/lib/listingExtras';
@@ -11,10 +12,8 @@ type InfoModalType = 'rules' | 'safety' | 'cancellation' | null;
 
 export default function ListingHostAndRules({
   property,
-  onMessageHost,
 }: {
   property: Property;
-  onMessageHost?: () => void;
 }) {
   const hostName = getHostDisplayName(property);
   const yearsHosting = (() => {
@@ -23,45 +22,41 @@ export default function ListingHostAndRules({
   })();
 
   const [infoModal, setInfoModal] = useState<InfoModalType>(null);
-  const [messageOpen, setMessageOpen] = useState(false);
-  const [guestName, setGuestName] = useState('');
-  const [guestEmail, setGuestEmail] = useState('');
-  const [guestMessage, setGuestMessage] = useState('');
-  const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [sendError, setSendError] = useState('');
+  const [paidBookingId, setPaidBookingId] = useState<string | null>(null);
 
-  const handleSendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSending(true);
-    setSendError('');
-    try {
-      await api.createLead({
-        name: guestName,
-        email: guestEmail,
-        message: guestMessage || `Inquiry for ${property.title} (Host: ${hostName})`,
-        propertyId: property.id,
-        source: 'message-host',
-      });
-      setSent(true);
-      setGuestMessage('');
-    } catch (err: any) {
-      setSendError(err?.message || 'Unable to send message right now.');
-    } finally {
-      setSending(false);
-    }
-  };
+  useEffect(() => {
+    let active = true;
+    const sync = () => {
+      if (!api.isLoggedIn() || !property?.id) {
+        setPaidBookingId(null);
+        return;
+      }
+      api.getPropertyMessages(property.id)
+        .then((res) => {
+          if (active) setPaidBookingId(res.conversation?.booking_id || null);
+        })
+        .catch(() => {
+          if (active) setPaidBookingId(null);
+        });
+    };
+    sync();
+    window.addEventListener('7even-auth', sync);
+    return () => {
+      active = false;
+      window.removeEventListener('7even-auth', sync);
+    };
+  }, [property?.id]);
 
   return (
     <>
-      {/* Meet your host */}
+      {/* Meet your Apartment Representative */}
       <section aria-labelledby="meet-host-heading" className="pt-10 border-t border-gray-200 space-y-6">
         <h2 id="meet-host-heading" className="font-heading text-2xl font-semibold text-[#0A0A0A]">
-          Meet your host
+          Apartment Representative
         </h2>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Host Card */}
+          {/* Representative Card */}
           <div className="lg:col-span-5 bg-white rounded-3xl border border-gray-200 p-5 sm:p-6 shadow-sm flex items-center justify-between gap-4 sm:gap-6">
             <div className="flex flex-col items-center text-center flex-1 min-w-0">
               <div className="relative w-20 h-20 rounded-full bg-[#7B1E32] text-white flex items-center justify-center text-2xl font-heading font-bold shadow-sm">
@@ -74,8 +69,8 @@ export default function ListingHostAndRules({
                 </span>
               </div>
               <h3 className="font-heading text-xl font-bold text-[#0A0A0A] mt-3">{hostName}</h3>
-              <p className="text-xs font-semibold text-gray-500">
-                {property.host?.isSuperhost ? 'Superhost' : 'Host'}
+              <p className="text-xs font-semibold text-[#7B1E32]">
+                Apartment Representative
               </p>
             </div>
 
@@ -100,46 +95,45 @@ export default function ListingHostAndRules({
             </div>
           </div>
 
-          {/* Host Details */}
+          {/* Representative Details */}
           <div className="lg:col-span-7 space-y-5">
             <div className="space-y-2.5 text-sm text-gray-700">
               <p className="flex items-center gap-2.5">
                 <Sparkles size={16} className="text-[#7B1E32] shrink-0" />
-                <span>Born in the 80s</span>
+                <span>Dedicated check-in &amp; guest support lead</span>
               </p>
               <p className="flex items-center gap-2.5">
                 <Briefcase size={16} className="text-[#7B1E32] shrink-0" />
-                <span>My work: Consultant</span>
+                <span>On-site apartment representative &amp; operations</span>
               </p>
               <p className="text-gray-700 leading-relaxed pt-1">
-                Fun loving, hospitality is my passion
+                Verified 7even Homes apartment representative assigned to assist confirmed guests from check-in through departure.
               </p>
             </div>
 
             <div className="space-y-1.5 pt-2 border-t border-gray-100">
-              <h3 className="text-sm font-semibold text-[#0A0A0A]">Host details</h3>
+              <h3 className="text-sm font-semibold text-[#0A0A0A]">Representative response</h3>
               <p className="text-sm text-gray-700">Response rate: 100%</p>
-              <p className="text-sm text-gray-700">Responds within an hour</p>
+              <p className="text-sm text-gray-700">Responds within an hour during active stays</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-4 pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  if (onMessageHost) {
-                    onMessageHost();
-                  } else {
-                    setSent(false);
-                    setMessageOpen(true);
-                  }
-                }}
-                className="h-11 px-6 rounded-xl bg-[#7B1E32] hover:bg-[#9B2C44] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
-              >
-                Message {hostName}
-              </button>
-              <p className="text-xs text-gray-500 flex items-center gap-2 max-w-sm">
+              {paidBookingId && (
+                <Link
+                  to={`/messages?bookingId=${encodeURIComponent(paidBookingId)}`}
+                  className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-[#7B1E32] hover:bg-[#9B2C44] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                >
+                  <MessageSquare size={14} />
+                  <span>Message Representative</span>
+                </Link>
+              )}
+              <p className="text-xs text-gray-600 flex items-center gap-2 max-w-md leading-relaxed">
                 <Shield size={14} className="text-[#7B1E32] shrink-0" />
-                <span>To help protect your payment, always use 7even Homes to send money and communicate with hosts.</span>
+                <span>
+                  {paidBookingId
+                    ? 'Your stay payment is confirmed — your Apartment Representative chat is active and clears once the stay ends.'
+                    : 'Direct in-app chat with the Apartment Representative unlocks automatically once payment is confirmed.'}
+                </span>
               </p>
             </div>
           </div>
@@ -265,96 +259,6 @@ export default function ListingHostAndRules({
               >
                 Close
               </button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Message Host Modal */}
-      <AnimatePresence>
-        {messageOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="message-host-title"
-            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain"
-          >
-            <div className="absolute inset-0" onClick={() => setMessageOpen(false)} />
-            <motion.div
-              initial={{ opacity: 0, y: 18, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.98 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 bg-white rounded-3xl sm:rounded-2xl border border-gray-200 max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto"
-            >
-              <div className="flex items-center justify-between">
-                <h3 id="message-host-title" className="font-heading text-lg font-semibold text-[#0A0A0A]">
-                  Message {hostName}
-                </h3>
-                <button
-                  type="button"
-                  aria-label="Close dialog"
-                  onClick={() => setMessageOpen(false)}
-                  className="w-10 h-10 rounded-full hover:bg-gray-100 active:scale-95 transition-all duration-150 flex items-center justify-center text-gray-600 cursor-pointer"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-
-              {sent ? (
-                <div className="py-4 text-center space-y-3">
-                  <CheckCircle2 size={28} className="mx-auto text-[#7B1E32]" />
-                  <p className="text-sm font-semibold text-[#0A0A0A]">Message sent to {hostName}</p>
-                  <p className="text-xs text-gray-600">{hostName} typically responds within an hour.</p>
-                  <button
-                    type="button"
-                    onClick={() => setMessageOpen(false)}
-                    className="w-full h-11 rounded-xl bg-[#7B1E32] hover:bg-[#9B2C44] active:scale-[0.98] transition-all duration-150 text-white text-xs font-semibold cursor-pointer"
-                  >
-                    Done
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSendMessage} className="space-y-3">
-                  <input
-                    type="text"
-                    required
-                    placeholder="Your name"
-                    value={guestName}
-                    onChange={(e) => setGuestName(e.target.value)}
-                    className="w-full h-11 px-3.5 rounded-xl border border-gray-200 text-base sm:text-sm focus:outline-none focus:border-[#7B1E32]"
-                  />
-                  <input
-                    type="email"
-                    required
-                    placeholder="Your email address"
-                    value={guestEmail}
-                    onChange={(e) => setGuestEmail(e.target.value)}
-                    className="w-full h-11 px-3.5 rounded-xl border border-gray-200 text-base sm:text-sm focus:outline-none focus:border-[#7B1E32]"
-                  />
-                  <textarea
-                    required
-                    rows={3}
-                    placeholder={`Ask ${hostName} about check-in, power, or stay dates...`}
-                    value={guestMessage}
-                    onChange={(e) => setGuestMessage(e.target.value)}
-                    className="w-full p-3.5 rounded-xl border border-gray-200 text-base sm:text-sm focus:outline-none focus:border-[#7B1E32] resize-none"
-                  />
-                  {sendError && <p className="text-xs text-red-700">{sendError}</p>}
-                  <button
-                    type="submit"
-                    disabled={sending}
-                    className="w-full h-11 rounded-xl bg-[#7B1E32] hover:bg-[#9B2C44] active:scale-[0.98] transition-all duration-150 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
-                  >
-                    {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-                    <span>{sending ? 'Sending...' : 'Send message'}</span>
-                  </button>
-                </form>
-              )}
             </motion.div>
           </motion.div>
         )}

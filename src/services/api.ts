@@ -4,6 +4,8 @@
  * All API calls go through our Express backend.
  */
 
+import { logout as supabaseLogout } from '@/lib/supabase';
+
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 function getAuthHeaders(): Record<string, string> {
@@ -41,6 +43,16 @@ export interface User {
   full_name: string;
   phone: string;
   avatar_url: string;
+  bio?: string;
+  address?: string;
+  city?: string;
+  nationality?: string;
+  occupation?: string;
+  id_type?: string;
+  id_number?: string;
+  emergency_contact_name?: string;
+  emergency_contact_phone?: string;
+  has_password?: boolean;
   created_at?: string;
   role: 'user' | 'host' | 'admin';
 }
@@ -114,6 +126,7 @@ export const api = {
     });
     localStorage.setItem('7even_token', data.token);
     localStorage.setItem('7even_user', JSON.stringify(data.user));
+    window.dispatchEvent(new Event('7even-auth'));
     return data;
   },
 
@@ -124,6 +137,7 @@ export const api = {
     });
     localStorage.setItem('7even_token', data.token);
     localStorage.setItem('7even_user', JSON.stringify(data.user));
+    window.dispatchEvent(new Event('7even-auth'));
     return data;
   },
 
@@ -134,6 +148,7 @@ export const api = {
     });
     localStorage.setItem('7even_token', data.token);
     localStorage.setItem('7even_user', JSON.stringify(data.user));
+    window.dispatchEvent(new Event('7even-auth'));
     return data;
   },
 
@@ -144,6 +159,7 @@ export const api = {
   logout() {
     localStorage.removeItem('7even_token');
     localStorage.removeItem('7even_user');
+    supabaseLogout();
     window.dispatchEvent(new Event('7even-auth'));
   },
 
@@ -544,18 +560,39 @@ export const api = {
     return request('/admin/leads');
   },
 
-  // ─── User Profile (self) ───────────────────────
+  // ─── User Profile & Credentials (self) ─────────
 
   async getMyProfile(): Promise<{ user: User }> {
     return request('/users/me');
   },
 
-  async updateMyProfile(updates: { full_name?: string; phone?: string; avatar_url?: string }): Promise<{ user: User }> {
+  async updateMyProfile(updates: {
+    full_name?: string;
+    phone?: string;
+    avatar_url?: string;
+    bio?: string;
+    address?: string;
+    city?: string;
+    nationality?: string;
+    occupation?: string;
+    id_type?: string;
+    id_number?: string;
+    emergency_contact_name?: string;
+    emergency_contact_phone?: string;
+  }): Promise<{ user: User }> {
     const data = await request<{ user: User }>('/users/me', { method: 'PUT', body: JSON.stringify(updates) });
     if (data.user) {
       localStorage.setItem('7even_user', JSON.stringify(data.user));
+      window.dispatchEvent(new Event('7even-auth'));
     }
     return data;
+  },
+
+  async changePassword(currentPassword: string, newPassword: string): Promise<{ success: boolean }> {
+    return request<{ success: boolean }>('/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
   },
 
   // ─── In-App Property Owner Messaging ───────────
@@ -578,4 +615,99 @@ export const api = {
       body: JSON.stringify({ content }),
     });
   },
+
+  // ─── Post-Payment Apartment Representative Messenger ───
+
+  async getMessengerConversations(): Promise<{ conversations: MessengerConversation[] }> {
+    return request('/messenger/conversations');
+  },
+
+  async openBookingMessenger(bookingId: string): Promise<{
+    conversation: MessengerConversation;
+    messages: MessengerMessage[];
+  }> {
+    return request(`/messenger/bookings/${encodeURIComponent(bookingId)}`);
+  },
+
+  async getMessengerThread(conversationId: string): Promise<{
+    conversation: MessengerConversation;
+    messages: MessengerMessage[];
+  }> {
+    return request(`/messenger/conversations/${encodeURIComponent(conversationId)}/messages`);
+  },
+
+  async sendMessengerMessage(conversationId: string, content: string): Promise<{
+    message: MessengerMessage;
+  }> {
+    return request(`/messenger/conversations/${encodeURIComponent(conversationId)}/messages`, {
+      method: 'POST',
+      body: JSON.stringify({ content }),
+    });
+  },
+
+  async markMessengerRead(conversationId: string): Promise<{ success: boolean }> {
+    return request(`/messenger/conversations/${encodeURIComponent(conversationId)}/read`, {
+      method: 'POST',
+    });
+  },
+
+  async clearStayConversation(bookingId: string): Promise<{
+    success: boolean;
+    cleared: boolean;
+    conversationIds?: string[];
+  }> {
+    return request(`/messenger/bookings/${encodeURIComponent(bookingId)}/clear`, {
+      method: 'POST',
+    });
+  },
 };
+
+export interface MessengerMessage {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  content: string;
+  read?: boolean;
+  created_at: string;
+}
+
+export interface MessengerConversation {
+  id: string;
+  booking_id: string;
+  guest_id: string;
+  host_id: string;
+  subject: string;
+  last_message_at: string;
+  created_at: string;
+  last_message: string | null;
+  unread_count: number;
+  counterpartName: string;
+  counterpartRole: string;
+  booking: {
+    id: string;
+    user_id: string;
+    property_id: string;
+    check_in_date: string;
+    check_out_date: string;
+    status: string;
+    payment_status: string;
+  } | null;
+  property: {
+    id: string;
+    title: string;
+    neighborhood: string;
+    location: string;
+    image: string;
+  } | null;
+  representative: {
+    id: string;
+    name: string;
+    roleLabel: string;
+    avatar: string;
+  };
+  guest: {
+    id: string;
+    name: string;
+    avatar: string;
+  };
+}
